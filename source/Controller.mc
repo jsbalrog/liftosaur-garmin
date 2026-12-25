@@ -16,6 +16,8 @@ class Controller {
     var _tries = [];
     // FIT exercise codes for the current workout's exercises, by Liftosaur exercise id.
     var _fitCodes = null;
+    // What to save with the Garmin activity of a workout that ended on the phone, until it is saved or discarded.
+    var _ended = null;
 
     function initialize(api, rec, ui) {
         _api = api;
@@ -55,6 +57,7 @@ class Controller {
     }
 
     function boot() {
+        saveEnded();
         if (!_api.hasKey()) {
             _ui.showBlocked("noKey", null);
             return;
@@ -551,15 +554,42 @@ class Controller {
         _ui.refresh();
     }
 
+    // The workout was finished, discarded or replaced on the phone. The Garmin activity waits, paused,
+    // until Liftosaur says which.
     function onWorkoutGone() {
         var w = Store.workout();
-        var saved = _rec.isActive() && w != null;
-        if (saved) {
-            _rec.save(w["programName"], w["dayName"], Look.summary(w, nowMs()));
+        var recorded = _rec.isActive() && w != null;
+        if (recorded) {
+            _rec.pause();
+            _ended = {"program" => w["programName"], "day" => w["dayName"], "totals" => Look.summary(w, nowMs())};
         }
         clearLocal();
         Haptics.buzz(600);
-        _ui.showEnded(saved);
+        _ui.showEnded(recorded ? "checking" : "notRecorded");
+        if (recorded) {
+            _sync.checkFinished(w["startTime"]);
+        }
+    }
+
+    function onFinishChecked(finished) {
+        if (_ended == null) {
+            return;
+        }
+        if (finished) {
+            saveEnded();
+        } else {
+            _rec.discard();
+            _ended = null;
+        }
+        _ui.showEnded(finished ? "saved" : "discarded");
+    }
+
+    // Saves an activity still waiting for the check: the user moved on, and a real workout must not get lost.
+    function saveEnded() {
+        if (_ended != null) {
+            _rec.save(_ended["program"], _ended["day"], _ended["totals"]);
+            _ended = null;
+        }
     }
 
     // The phone's rest starts when the server gets the set, which can be well after the tap when the phone

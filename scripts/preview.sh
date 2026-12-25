@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Shows one screen with fake data in the simulator, without a Liftosaur account.
-# Usage: scripts/preview.sh <rest|over|norest|hold|done|start|waiting|error|nokey|browse|prompt|edit|rpe|timed|timedwork|menu|overview|bg> [device]
+# Usage: scripts/preview.sh <rest|over|norest|hold|done|start|waiting|checking|saved|discarded|error|nokey|browse|prompt|edit|rpe|timed|timedwork|menu|overview|bg> [device]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mode="${1:?mode}"

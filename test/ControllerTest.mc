@@ -162,15 +162,73 @@ function controllerPauseAddsIntervals(logger as Test.Logger) as Boolean {
 }
 
 (:test)
-function controllerWorkoutGoneSavesAndWaits(logger as Test.Logger) as Boolean {
+function controllerWorkoutGoneSavesOnceFinishIsConfirmed(logger as Test.Logger) as Boolean {
+    var api = new FakeApi();
+    var rec = new FakeRec();
+    var ui = new FakeUi();
+    var c = ControllerUtil.startedController(api, rec, ui);
+    c.logSet(5, 40.0);
+    api.respond(200, Fixtures.response(Fixtures.workoutRaw(["squatw"])));
+    c.onWorkoutGone();
+    Test.assertEqual(rec.saved, 0);
+    Test.assert(rec.paused);
+    Test.assert(Store.workout() == null);
+    Test.assertEqual(ui.lastShown(), "ended:checking");
+    Test.assertEqual(api.last()["path"], "/history/1738274512000");
+    api.respond(200, {"data" => {"id" => Fixtures.START, "text" => "x"}});
+    Test.assertEqual(rec.saved, 1);
+    Test.assertEqual(rec.discarded, 0);
+    Test.assertEqual(rec.lastTotals["sets"], 1);
+    Test.assertEqual(ui.lastShown(), "ended:saved");
+    return true;
+}
+
+(:test)
+function controllerWorkoutDiscardedOnPhoneDiscardsActivity(logger as Test.Logger) as Boolean {
+    var api = new FakeApi();
+    var rec = new FakeRec();
+    var ui = new FakeUi();
+    var c = ControllerUtil.startedController(api, rec, ui);
+    var t0 = System.getTimer();
+    c.sync().poll();
+    api.respond(200, {"data" => {"workout" => null}});
+    api.respond(404, SyncUtil.notFound());
+    Test.assertEqual(rec.discarded, 0);
+    c.sync().step(t0 + 10000);
+    api.respond(404, SyncUtil.notFound());
+    Test.assertEqual(rec.discarded, 1);
+    Test.assertEqual(rec.saved, 0);
+    Test.assertEqual(ui.lastShown(), "ended:discarded");
+    return true;
+}
+
+(:test)
+function controllerLeavingDuringTheCheckSavesActivity(logger as Test.Logger) as Boolean {
     var api = new FakeApi();
     var rec = new FakeRec();
     var ui = new FakeUi();
     var c = ControllerUtil.startedController(api, rec, ui);
     c.onWorkoutGone();
+    c.saveEnded();
     Test.assertEqual(rec.saved, 1);
-    Test.assert(Store.workout() == null);
-    Test.assertEqual(ui.lastShown(), "ended");
+    // The reply that comes too late changes nothing.
+    var shown = ui.shown.size();
+    api.respond(200, {"data" => {"id" => Fixtures.START, "text" => "x"}});
+    Test.assertEqual(rec.saved, 1);
+    Test.assertEqual(ui.shown.size(), shown);
+    return true;
+}
+
+(:test)
+function controllerBootDuringTheCheckSavesBeforeTheNextWorkout(logger as Test.Logger) as Boolean {
+    var api = new FakeApi();
+    var rec = new FakeRec();
+    var ui = new FakeUi();
+    var c = ControllerUtil.startedController(api, rec, ui);
+    c.onWorkoutGone();
+    c.boot();
+    Test.assertEqual(rec.saved, 1);
+    Test.assert(!rec.isActive());
     return true;
 }
 
@@ -300,7 +358,8 @@ function controllerWorkoutGoneWithoutRecordingSaysSo(logger as Test.Logger) as B
     c.discardGarmin();
     c.onWorkoutGone();
     Test.assertEqual(rec.saved, 0);
-    Test.assertEqual(ui.lastShown(), "ended:nosave");
+    Test.assertEqual(ui.lastShown(), "ended:notRecorded");
+    Test.assertEqual(api.pending(), 0);
     return true;
 }
 

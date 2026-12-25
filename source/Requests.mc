@@ -7,6 +7,10 @@ module Requests {
         return {"method" => :get, "path" => "/workout/current", "body" => null};
     }
 
+    function history(st) {
+        return {"method" => :get, "path" => "/history/" + st, "body" => null};
+    }
+
     function next() {
         return {"method" => :get, "path" => "/workout/next", "body" => null};
     }

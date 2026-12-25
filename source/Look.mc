@@ -153,4 +153,14 @@ module Look {
     function weightText(weight, unit) {
         return weight == null || unit == null ? "Bodyweight" : Weight.formatNumber(weight) + " " + unit;
     }
+
+    // What happened to the Garmin activity of a workout that ended on the phone.
+    function endedText(outcome) {
+        return {
+            "checking" => "Checking Liftosaur...",
+            "saved" => "Garmin activity saved",
+            "discarded" => "Activity discarded",
+            "notRecorded" => "Nothing recorded"
+        }[outcome];
+    }
 }

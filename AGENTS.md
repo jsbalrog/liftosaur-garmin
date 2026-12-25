@@ -13,7 +13,7 @@ Guide for AI coding agents (and people) working on Lift Log for Liftosaur, an un
 | One screen with fake data | `scripts/preview.sh <mode> [device]` | the simulator shows it; log in `bin/preview/run.log` |
 | Release (maintainer) | `scripts/release.sh <version>` | tag `v<version>` and a GitHub release with the `.iq` |
 
-Preview modes: `rest`, `over`, `norest`, `hold`, `done`, `start`, `waiting`, `error`, `nokey`, `browse`, `prompt`, `edit`, `rpe`, `timed`, `timedwork`, `menu`, `overview`, `bg`.
+Preview modes: `rest`, `over`, `norest`, `hold`, `done`, `start`, `waiting`, `checking`, `saved`, `discarded`, `error`, `nokey`, `browse`, `prompt`, `edit`, `rpe`, `timed`, `timedwork`, `menu`, `overview`, `bg`.
 
 Builds and tests need the Connect IQ SDK (found by `scripts/sdk.sh`), Java 17, `developer_key.der` in the repo root and `resources-secret/secrets.xml` (copy `secrets.example.xml`); the last two are gitignored. `monkey.jungle` is the dev build (fr170, built-in key); `store.jungle` is the store build (every watch, `resources-store` with an empty key). Type checking is off (`-l 0`).
 
@@ -84,6 +84,7 @@ Source: `lambda/utils/apiv1Workout.ts` in https://github.com/astashov/liftosaur.
 - `POST /workout/set` with `completed: null` un-completes a set; with values on a completed set it edits it. `append: true` with `entryId` and a new 6-lowercase-letter `setId` appends a set.
 - `completed` takes `reps`, `repsLeft`, `weight`, `rpe`, `setTimer`, `setTimerLeft`, `userVars`. A set that asks for AMRAP reps, weight, RPE or prompted variables fails with `400 missing_set_input` without them.
 - A set's `plates` are the plates to load for that set, not the plates the gym has. Weight steps are 2.5 kg / 5 lb.
+- `GET /workout/current` returns `workout: null` after both a finish and a discard. `GET /history/<startTime>` tells them apart: a finished workout's history id is its `startTime`, and a discarded one gives `404 not_found` (`Sync.checkFinished`).
 - A set's `timer` is already resolved (set, superset, workout or warmup default).
 - The server starts the phone's rest timer when it processes the set write, not when the watch logged it. `Controller.onSetsSent` moves a running watch rest to the server's time.
 - Not exposed by the API (so the watch can't follow them): the exercise selected on the phone (`currentEntryIndex`) and the phone's rest timer (`timer`, `timerSince`). Deleting a set and personal records have no API either.

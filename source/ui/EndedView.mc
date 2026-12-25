@@ -3,33 +3,43 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 
-// The workout was finished, discarded or replaced on the phone; a Garmin activity is already saved.
+// The workout was finished, discarded or replaced on the phone. outcome: see Look.endedText.
 class EndedView extends WatchUi.View {
-    var _saved;
+    var _outcome;
 
-    function initialize(saved) {
+    function initialize(outcome) {
         View.initialize();
-        _saved = saved;
+        _outcome = outcome;
     }
 
     function onUpdate(dc) {
         Theme.clear(dc);
-        Theme.drawRows(dc, [
+        var rows = [
             [:icon],
             [:big, "Workout ended", Theme.GREEN],
             [:small, "Ended on your phone", Theme.GREY],
-            [:small, _saved ? "Garmin activity saved" : "Nothing recorded", Theme.TEXT],
-            [:pill, "EXIT", Theme.PURPLE]
-        ]);
+            [:small, Look.endedText(_outcome), Theme.TEXT]
+        ];
+        if (!_outcome.equals("checking")) {
+            rows.add([:pill, "EXIT", Theme.PURPLE]);
+        }
+        Theme.drawRows(dc, rows);
     }
 }
 
 class EndedDelegate extends WatchUi.BehaviorDelegate {
-    function initialize() {
+    var _outcome;
+
+    function initialize(outcome) {
         BehaviorDelegate.initialize();
+        _outcome = outcome;
     }
 
+    // Back still leaves during the check, which saves the activity (LiftosaurApp.onStop).
     function onSelect() {
+        if (_outcome.equals("checking")) {
+            return true;
+        }
         System.exit();
     }
 

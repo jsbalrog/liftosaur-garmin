@@ -51,6 +51,7 @@ class FakeListener {
     function onWorkoutGone() { calls.add("gone"); }
     function onFinishSynced() { calls.add("finishSynced"); }
     function onClock() {}
+    function onFinishChecked(finished) { calls.add(finished ? "finished" : "discarded"); }
     function onSetsSent(run, sentSec, ackSec) {
         Test.assert(ackSec >= sentSec);
         calls.add("sent:" + run[0]["setId"]);
@@ -97,7 +98,7 @@ class FakeUi {
     function showStart() { shown.add("start"); }
     function showActive() { shown.add("active"); }
     function showBlocked(reason, message) { shown.add("blocked:" + reason); }
-    function showEnded(saved) { shown.add(saved ? "ended" : "ended:nosave"); }
+    function showEnded(outcome) { shown.add("ended:" + outcome); }
     function slideActive(dir) { shown.add(dir > 0 ? "active:next" : "active:back"); }
     function refresh() {}
     function lastShown() { return shown[shown.size() - 1]; }

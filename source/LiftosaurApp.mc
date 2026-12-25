@@ -31,6 +31,7 @@ class LiftosaurApp extends Application.AppBase {
     // Only the app itself builds a controller; the glance and the background process stop here too.
     function onStop(state) {
         if (controller != null) {
+            controller.saveEnded();
             BgSchedule.onAppClosed();
         }
     }
