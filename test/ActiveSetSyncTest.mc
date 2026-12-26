@@ -471,3 +471,45 @@ function activeSetLoggedSetStopsAtItsLoggedWeight(logger as Test.Logger) as Bool
     Test.assertEqual(view._weight, 101.0);
     return true;
 }
+
+(:test)
+function activeSetTypedWeightReplacesTheTarget(logger as Test.Logger) as Boolean {
+    var view = ActiveSetSyncUtil.seed();
+    ActiveSetSyncUtil.update("102.5lb", 5, null);
+    view.current();
+    KeypadUtil.press(view.typeWeight(), ["1", "0", "5", ".", "5", :ok]);
+    Test.assertEqual(view._weight, 105.5);
+    // Typing selects the weight, and the starting weight stays a stop.
+    Test.assert(view._field == :weight);
+    view.adjust(-1);
+    Test.assertEqual(view._weight, 105.0);
+    view.adjust(-1);
+    Test.assertEqual(view._weight, 102.5);
+    return true;
+}
+
+(:test)
+function activeSetTypedWeightIsLogged(logger as Test.Logger) as Boolean {
+    var view = ActiveSetSyncUtil.seed();
+    var api = new FakeApi();
+    var controller = new Controller(api, new FakeRec(), new FakeUi());
+    var app = Toybox.Application.getApp();
+    var original = app.controller;
+    app.controller = controller;
+    try {
+        KeypadUtil.press(view.typeWeight(), ["4", "1", ".", "2", "5", :ok]);
+        view.logSet();
+        Test.assertEqual(api.last()["body"]["completed"]["weight"], "41.25kg");
+    } finally {
+        app.controller = original;
+    }
+    return true;
+}
+
+(:test)
+function activeSetTypedWeightNeedsAWeight(logger as Test.Logger) as Boolean {
+    var view = ActiveSetSyncUtil.seed();
+    ActiveSetSyncUtil.update(null, 5, null);
+    Test.assert(view.typeWeight() == null);
+    return true;
+}

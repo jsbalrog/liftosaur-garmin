@@ -117,3 +117,14 @@ function promptWeightStepsToMultiplesAndBackToItsStart(logger as Test.Logger) as
     Test.assertEqual(f["value"], 100.0);
     return true;
 }
+
+(:test)
+function promptHintSaysHowToTypeAWeight(logger as Test.Logger) as Boolean {
+    var weight = Prompt.field("weight", "Weight (kg)", 60.0, 2.5, 0, null, :weight, "kg");
+    var reps = Prompt.field("reps", "Reps", 5, 1, 0, null, :reps, null);
+    Test.assertEqual(Prompt.hint(weight, 0, 1, true), "Tap number to type");
+    Test.assertEqual(Prompt.hint(weight, 0, 1, false), "Hold UP to type");
+    Test.assertEqual(Prompt.hint(reps, 0, 1, true), "");
+    Test.assertEqual(Prompt.hint(weight, 1, 3, true), "2 of 3");
+    return true;
+}

@@ -60,6 +60,14 @@ module Prompt {
         f["value"] = v;
     }
 
+    // The line under the value: where in the list it is, or how to type a weight.
+    function hint(f, index, count, isTouch) {
+        if (count > 1) {
+            return (index + 1) + " of " + count;
+        }
+        return f["kind"] != :weight ? "" : (isTouch ? "Tap number to type" : "Hold UP to type");
+    }
+
     function text(f) {
         var v = f["value"];
         if (f["kind"] == :reps || v instanceof Number) {

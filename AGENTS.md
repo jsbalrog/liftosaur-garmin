@@ -13,7 +13,7 @@ Guide for AI coding agents (and people) working on Lift Log for Liftosaur, an un
 | One screen with fake data | `scripts/preview.sh <mode> [device]` | the simulator shows it; log in `bin/preview/run.log` |
 | Release (maintainer) | `scripts/release.sh <version>` | tag `v<version>` and a GitHub release with the `.iq` |
 
-Preview modes: `rest`, `over`, `norest`, `hold`, `done`, `start`, `waiting`, `error`, `nokey`, `browse`, `prompt`, `edit`, `rpe`, `timed`, `timedwork`, `menu`, `overview`, `bg`.
+Preview modes: `rest`, `over`, `norest`, `hold`, `done`, `start`, `waiting`, `error`, `nokey`, `browse`, `prompt`, `edit`, `keypad`, `rpe`, `timed`, `timedwork`, `menu`, `overview`, `bg`.
 
 Builds and tests need the Connect IQ SDK (found by `scripts/sdk.sh`), Java 17, `developer_key.der` in the repo root and `resources-secret/secrets.xml` (copy `secrets.example.xml`); the last two are gitignored. `monkey.jungle` is the dev build (fr170, built-in key); `store.jungle` is the store build (every watch, `resources-store` with an empty key). Type checking is off (`-l 0`).
 

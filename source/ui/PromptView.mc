@@ -1,5 +1,6 @@
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.System;
 import Toybox.WatchUi;
 
 // Asks values one field at a time: the set's extra values before logging, or the reps or weight
@@ -24,6 +25,19 @@ class PromptView extends WatchUi.View {
 
     function step(dir) {
         Prompt.adjust(fields[index], dir);
+        WatchUi.requestUpdate();
+    }
+
+    // The number pad, for a weight the steps don't reach.
+    function typeWeight() {
+        if (fields[index]["kind"] != :weight) {
+            return;
+        }
+        var view = new KeypadView(fields[index], method(:onTyped));
+        WatchUi.pushView(view, new KeypadDelegate(view), WatchUi.SLIDE_UP);
+    }
+
+    function onTyped(f) {
         WatchUi.requestUpdate();
     }
 
@@ -54,6 +68,8 @@ class PromptView extends WatchUi.View {
                     step(-1);
                 } else if (h[4] == :plus) {
                     step(1);
+                } else if (h[4] == :type) {
+                    typeWeight();
                 } else {
                     next();
                 }
@@ -70,7 +86,7 @@ class PromptView extends WatchUi.View {
             [:small, _title, Theme.GREY],
             [:big, f["label"], Theme.TEXT],
             [:value, Prompt.text(f), f["kind"] == :weight ? Theme.GREEN : Theme.ORANGE, true],
-            [:small, fields.size() > 1 ? (index + 1) + " of " + fields.size() : "", Theme.GREY],
+            [:small, Prompt.hint(f, index, fields.size(), System.getDeviceSettings().isTouchScreen), Theme.GREY],
             [:pill, last ? _lastLabel : "NEXT", Theme.PURPLE]
         ]);
         var ys = r[0];
@@ -96,7 +112,8 @@ class PromptView extends WatchUi.View {
         _hits = [
             [lx - rad - gap, cy - rad - gap, (rad + gap) * 2, (rad + gap) * 2, :minus],
             [rx - rad - gap, cy - rad - gap, (rad + gap) * 2, (rad + gap) * 2, :plus],
-            [(w - pillW) / 2 - gap, ys[4] - gap, pillW + gap * 2, heights[4] + gap * 2, :next]
+            [(w - pillW) / 2 - gap, ys[4] - gap, pillW + gap * 2, heights[4] + gap * 2, :next],
+            [(w - bw) / 2, by, bw, bh, :type]
         ];
     }
 }
@@ -127,6 +144,11 @@ class PromptDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function onSelect() { return false; }
+
+    function onMenu() {
+        _view.typeWeight();
+        return true;
+    }
 
     function onTap(evt) {
         _view.tap(evt.getCoordinates());

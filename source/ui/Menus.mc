@@ -46,6 +46,9 @@ module Menus {
         }
         menu.addItem(new WatchUi.MenuItem("Previous set", null, :prevSet, null));
         menu.addItem(new WatchUi.MenuItem("Next set", null, :nextSet, null));
+        if (view.current() != null && view._weight != null) {
+            menu.addItem(new WatchUi.MenuItem("Type weight", null, :typeWeight, null));
+        }
         if (view.viewedDone()) {
             menu.addItem(new WatchUi.MenuItem("Undo set", null, :undo, null));
         }
@@ -100,6 +103,8 @@ class WorkoutMenuDelegate extends WatchUi.Menu2InputDelegate {
             _view.browse(-1);
         } else if (id == :nextSet) {
             _view.browse(1);
+        } else if (id == :typeWeight) {
+            _view.typeWeight();
         } else if (id == :undo) {
             _view.undo();
         } else if (id == :rest) {
