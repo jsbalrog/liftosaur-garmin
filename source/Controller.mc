@@ -510,6 +510,8 @@ class Controller {
     }
 
     function clearLocal() {
+        // The set screen is about to be replaced; a tick before it is hidden would find no workout and boot.
+        Ticker.release();
         _fitCodes = null;
         _sync.stopPolling();
         Store.setGlance(false, null);

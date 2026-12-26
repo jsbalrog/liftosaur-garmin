@@ -103,3 +103,19 @@ class FakeUi {
     function refresh() {}
     function lastShown() { return shown[shown.size() - 1]; }
 }
+
+// Like ActiveSetView.tick: a set screen that finds no workout starts over.
+(:test)
+class FakeSetScreen {
+    var _controller;
+
+    function initialize(controller) {
+        _controller = controller;
+    }
+
+    function tick() {
+        if (Store.workout() == null) {
+            _controller.boot();
+        }
+    }
+}

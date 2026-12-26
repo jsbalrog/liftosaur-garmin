@@ -664,3 +664,20 @@ function controllerBootWithQueuedFinishSendsItAndWaits(logger as Test.Logger) as
     Test.assertEqual(ui.lastShown(), "waiting");
     return true;
 }
+
+(:test)
+function controllerSetScreenOnItsWayOutDoesNotEndTheCheck(logger as Test.Logger) as Boolean {
+    var api = new FakeApi();
+    var rec = new FakeRec();
+    var ui = new FakeUi();
+    var c = ControllerUtil.startedController(api, rec, ui);
+    Ticker.watch(new FakeSetScreen(c));
+    c.onWorkoutGone();
+    // The watch can tick once more before the set screen is hidden.
+    Ticker.tick();
+    Ticker._screen = null;
+    Test.assertEqual(rec.saved, 0);
+    Test.assert(rec.isActive());
+    Test.assertEqual(ui.lastShown(), "ended:checking");
+    return true;
+}
