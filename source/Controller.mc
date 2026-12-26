@@ -8,6 +8,8 @@ class Controller {
     var _sync;
     var _preview = null;
     var _booted = false;
+    // A start is on its way; a second one would ask for another workout.
+    var _starting = false;
     var _notice = null;
     var _record = true;
     // A day chosen on the Start screen as [week, dayInWeek], the one being tried, and what to try next.
@@ -104,7 +106,17 @@ class Controller {
         boot();
     }
 
+    // The replies on the way to a workout can cross: START pressed twice, or REFRESH or edited settings while a
+    // start is on its way. Once one has brought the workout, the others are late: taking it over again would
+    // start a second Garmin recording, which crashes the app.
+    function isLate() {
+        return Store.workout() != null;
+    }
+
     function onBootCurrent(status, data) {
+        if (isLate()) {
+            return;
+        }
         var action = ErrorPolicy.decide(status, data);
         var raw = action.equals("ok") ? ErrorPolicy.workout(data) : null;
         if (raw == :bad) {
@@ -121,6 +133,9 @@ class Controller {
     }
 
     function onBootNext(status, data) {
+        if (isLate()) {
+            return;
+        }
         var action = ErrorPolicy.decide(status, data);
         var raw = action.equals("ok") ? ErrorPolicy.workout(data) : null;
         if (raw == :bad) {
@@ -141,6 +156,10 @@ class Controller {
     }
 
     function startWorkout() {
+        if (_starting) {
+            return;
+        }
+        _starting = true;
         var r = _picked == null ? Requests.start(nowMs()) : Requests.startDay(nowMs(), _picked[0], _picked[1]);
         _api.request(r, method(:onStarted));
     }
@@ -165,6 +184,9 @@ class Controller {
     }
 
     function onPickedDay(status, data) {
+        if (isLate()) {
+            return;
+        }
         var action = ErrorPolicy.decide(status, data);
         var raw = action.equals("ok") ? ErrorPolicy.workout(data) : null;
         if (raw != null && raw != :bad) {
@@ -179,6 +201,10 @@ class Controller {
     }
 
     function onStarted(status, data) {
+        _starting = false;
+        if (isLate()) {
+            return;
+        }
         var action = ErrorPolicy.decide(status, data);
         var raw = action.equals("ok") ? ErrorPolicy.workout(data) : null;
         if (action.equals("ok") && (raw == :bad || raw == null)) {
