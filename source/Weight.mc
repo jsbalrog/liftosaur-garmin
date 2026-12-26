@@ -56,6 +56,19 @@ module Weight {
         return unit.equals("lb") ? 5.0 : 2.5;
     }
 
+    // The next multiple of the step in dir. start, the weight before any change, is a stop too, so an
+    // odd one (102.5 lb) can be left and reached again.
+    function next(value, dir, step, start) {
+        var near = 0.001;
+        var target = dir > 0
+            ? (Math.floor((value + near) / step) + 1) * step
+            : (Math.ceil((value - near) / step) - 1) * step;
+        if (start != null && (start - value) * dir > near && (target - start) * dir > near) {
+            target = start;
+        }
+        return target < 0 ? 0.0 : target.toFloat();
+    }
+
     function platesText(plates) {
         if (plates == null) {
             return "";

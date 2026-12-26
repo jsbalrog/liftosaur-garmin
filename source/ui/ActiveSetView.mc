@@ -214,6 +214,9 @@ class ActiveSetView extends WatchUi.View {
             ? Prompt.field("reps", "Reps", _reps, 1, 0, null, :reps, null)
             : Prompt.field("weight", "Weight (" + _unit + ")", _weight, _step, 0, null, :weight, _unit);
         f["initialValue"] = f["value"];
+        if (kind == :weight) {
+            f["start"] = _sourceValues["weight"];
+        }
         var view = new PromptView(c[0]["name"], [f], method(:setValue), "DONE");
         WatchUi.pushView(view, new PromptDelegate(view), WatchUi.SLIDE_UP);
         return view;
@@ -237,8 +240,7 @@ class ActiveSetView extends WatchUi.View {
         if (_field == :reps) {
             _reps = _reps + dir < 0 ? 0 : _reps + dir;
         } else if (_weight != null) {
-            var next = _weight + dir * _step;
-            _weight = next < 0 ? 0.0 : next;
+            _weight = Weight.next(_weight, dir, _step, _sourceValues["weight"]);
         }
         WatchUi.requestUpdate();
     }

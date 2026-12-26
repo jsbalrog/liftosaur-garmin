@@ -423,3 +423,51 @@ function activeSetSubmissionUsesRefreshedPhoneValues(logger as Test.Logger) as B
     }
     return true;
 }
+
+(:test)
+function activeSetButtonsStepWeightToMultiplesAndBack(logger as Test.Logger) as Boolean {
+    var view = ActiveSetSyncUtil.seed();
+    ActiveSetSyncUtil.update("102.5lb", 5, null);
+    view.current();
+    view.toggleField();
+    view.adjust(1);
+    Test.assertEqual(view._weight, 105.0);
+    view.adjust(1);
+    Test.assertEqual(view._weight, 110.0);
+    view.adjust(-1);
+    view.adjust(-1);
+    Test.assertEqual(view._weight, 102.5);
+    view.adjust(-1);
+    Test.assertEqual(view._weight, 100.0);
+    return true;
+}
+
+(:test)
+function activeSetReopenedEditorStillStopsAtTheStartingWeight(logger as Test.Logger) as Boolean {
+    var view = ActiveSetSyncUtil.seed();
+    ActiveSetSyncUtil.update("102.5lb", 5, null);
+    view.current();
+    var editor = view.editField(:weight);
+    editor.step(1);
+    editor.next();
+    Test.assertEqual(view._weight, 105.0);
+    editor = view.editField(:weight);
+    editor.step(-1);
+    editor.next();
+    Test.assertEqual(view._weight, 102.5);
+    return true;
+}
+
+(:test)
+function activeSetLoggedSetStopsAtItsLoggedWeight(logger as Test.Logger) as Boolean {
+    var view = ActiveSetSyncUtil.seed();
+    view._pos = [0, 0];
+    ActiveSetSyncUtil.update("102.5lb", 5, {"reps" => 5, "weight" => "101lb"});
+    view.current();
+    view.toggleField();
+    view.adjust(1);
+    Test.assertEqual(view._weight, 105.0);
+    view.adjust(-1);
+    Test.assertEqual(view._weight, 101.0);
+    return true;
+}

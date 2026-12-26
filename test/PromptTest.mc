@@ -101,3 +101,19 @@ function promptPrefillsFromLoggedValues(logger as Test.Logger) as Boolean {
     Test.assert(TestUtil.near(f[1]["value"], 9.0));
     return true;
 }
+
+(:test)
+function promptWeightStepsToMultiplesAndBackToItsStart(logger as Test.Logger) as Boolean {
+    var set = PromptUtil.set({"askWeight" => true, "weight" => "102.5lb"});
+    var f = Prompt.fields({"promptedVars" => []}, set, "lb")[0];
+    Prompt.adjust(f, 1);
+    Test.assertEqual(f["value"], 105.0);
+    Prompt.adjust(f, 1);
+    Test.assertEqual(f["value"], 110.0);
+    Prompt.adjust(f, -1);
+    Prompt.adjust(f, -1);
+    Test.assertEqual(f["value"], 102.5);
+    Prompt.adjust(f, -1);
+    Test.assertEqual(f["value"], 100.0);
+    return true;
+}

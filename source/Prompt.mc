@@ -1,7 +1,7 @@
 import Toybox.Lang;
 
 // The values a set asks for before it can be logged: left reps, an asked weight, RPE and prompted variables.
-// A field is {"key", "label", "value", "step", "min", "max", "kind" (:reps, :weight, :number), "unit"}.
+// A field is {"key", "label", "value", "start", "step", "min", "max", "kind" (:reps, :weight, :number), "unit"}.
 module Prompt {
     function fields(entry, set, unit) {
         var done = set["completed"];
@@ -46,11 +46,11 @@ module Prompt {
     }
 
     function field(key, label, value, step, min, max, kind, unit) {
-        return {"key" => key, "label" => label, "value" => value, "step" => step, "min" => min, "max" => max, "kind" => kind, "unit" => unit};
+        return {"key" => key, "label" => label, "value" => value, "start" => value, "step" => step, "min" => min, "max" => max, "kind" => kind, "unit" => unit};
     }
 
     function adjust(f, dir) {
-        var v = f["value"] + dir * f["step"];
+        var v = f["kind"] == :weight ? Weight.next(f["value"], dir, f["step"], f["start"]) : f["value"] + dir * f["step"];
         if (f["min"] != null && v < f["min"]) {
             v = f["min"];
         }

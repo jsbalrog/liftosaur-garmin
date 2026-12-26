@@ -140,7 +140,7 @@ Shows "No workout", the queue state, "1 workout to sync" and "N sets not synced"
 ```
 
 - Start logs the set. Then the watch shows Prompt when the set needs input, or the next set with the rest line.
-- Up and Down change the selected value. Reps change by 1. Weight changes by 2.5 kg or 5 lb. (The API's `plates` are what to load for the set, not the plates the gym has, so they cannot give the step.)
+- Up and Down change the selected value. Reps change by 1. Weight goes to the next multiple of 2.5 kg or 5 lb, and also stops at the weight the set started with. (The API's `plates` are what to load for the set, not the plates the gym has, so they cannot give the step.)
 - A long press on Start moves the selection from reps to left reps (unilateral sets only), then weight, then back to reps. The selection returns to reps after each logged set.
 - Back asks "Skip set?". Yes moves to the next set. The skipped set stays not completed. Skipping writes nothing.
 - A long press on Up opens the workout menu.
