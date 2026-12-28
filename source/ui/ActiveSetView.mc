@@ -271,7 +271,7 @@ class ActiveSetView extends WatchUi.View {
             getController().boot();
             return;
         }
-        getController().checkRestOver(sec);
+        getController().checkRest(sec);
         var rest = Store.rest();
         // The total time on "All sets done" ticks too.
         if (rest != null || Store.cursor() == null) {

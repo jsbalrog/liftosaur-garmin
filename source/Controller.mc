@@ -517,7 +517,7 @@ class Controller {
         Store.setRec(null);
     }
 
-    // Buzzes once when the rest ends, whatever screen is up. Called by the set screen and the sync clock.
+    // Buzzes once when the rest ends, whatever screen is up.
     function checkRestOver(nowSec) {
         var rest = Store.rest();
         if (rest == null || Rest.remaining(rest, nowSec) > 0 || Haptics.restBuzzedAt == rest["at"]) {
@@ -528,8 +528,22 @@ class Controller {
         return true;
     }
 
+    // A short buzz on each of the last seconds of a rest, then the long one. Called by the set screen and the
+    // sync clock, so each second is remembered: it buzzes once.
+    function checkRest(nowSec) {
+        if (checkRestOver(nowSec)) {
+            return :over;
+        }
+        if (Haptics.restTickedAt == nowSec || !Rest.isCountdown(Store.rest(), nowSec)) {
+            return null;
+        }
+        Haptics.restTickedAt = nowSec;
+        Haptics.buzz(150);
+        return :tick;
+    }
+
     function onClock() {
-        checkRestOver(nowSec());
+        checkRest(nowSec());
     }
 
     // The rest after a set, when it has one and a set is left to do.
