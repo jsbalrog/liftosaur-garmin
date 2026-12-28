@@ -211,7 +211,7 @@ class Controller {
             return;
         }
         Store.setSkipped([]);
-        Store.setFocus(null);
+        Store.setFocus(null, false);
         Store.setRest(null);
         Store.setRec({"garmin" => _record, "intervals" => [[w["startTime"], null]]});
         if (_record) {
@@ -260,7 +260,7 @@ class Controller {
             skipped.remove(set["setId"]);
             Store.setSkipped(skipped);
         }
-        Store.setFocus(entry["entryId"]);
+        Store.setFocus(entry["entryId"], set["isWarmup"] == true);
         if (_rec.isActive()) {
             var id = entry["exerciseId"];
             var target = Weight.parse(set["weight"]);
@@ -307,6 +307,10 @@ class Controller {
         var entry = w["entries"][ei];
         if (!queueWrite(w, entry, entry["sets"][si], null)) {
             return false;
+        }
+        // Back to the undone set, also in a superset.
+        if (entry["entryId"].equals(Store.focus())) {
+            Store.setFocus(entry["entryId"], true);
         }
         _sync.drain();
         _ui.slideActive(-1);
@@ -512,7 +516,7 @@ class Controller {
         Store.setGlance(false, null);
         Store.setWorkout(null);
         Store.setSkipped(null);
-        Store.setFocus(null);
+        Store.setFocus(null, false);
         Store.setRest(null);
         Store.setRec(null);
     }
@@ -545,7 +549,7 @@ class Controller {
         var w = Store.workout();
         var done = before == null || w == null ? null : SlimWorkout.lastNewlyDone(before, w);
         if (done != null) {
-            Store.setFocus(done[0]["entryId"]);
+            Store.setFocus(done[0]["entryId"], done[1]["isWarmup"] == true);
             startRest(done[1]);
         }
         _ui.refresh();

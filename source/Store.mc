@@ -3,7 +3,7 @@ import Toybox.Lang;
 
 (:background)
 module Store {
-    const KEYS = ["queue", "workout", "skipped", "rest", "rec", "notSynced", "halt", "glance", "focus"];
+    const KEYS = ["queue", "workout", "skipped", "rest", "rec", "notSynced", "halt", "glance", "focus", "stay"];
     // The workout is read on every redraw; keep the last one read or written instead of deserializing it.
     // Treat it as read-only unless you call setWorkout after changing it.
     var _workout = null;
@@ -44,9 +44,13 @@ module Store {
     }
     // The entryId of the exercise last logged; see SlimWorkout.cursorAt.
     function focus() { return get("focus", null); }
-    function setFocus(entryId) { put("focus", entryId); }
+    function setFocus(entryId, stay) {
+        put("focus", entryId);
+        put("stay", stay ? true : null);
+    }
+    function stay() { return get("stay", false); }
     // The set to do next.
-    function cursor() { return SlimWorkout.cursorAt(workout(), skipped(), focus()); }
+    function cursor() { return SlimWorkout.cursorAt(workout(), skipped(), focus(), stay()); }
     function skipped() { return get("skipped", []); }
     function setSkipped(a) { put("skipped", a); }
     function rest() { return get("rest", null); }
