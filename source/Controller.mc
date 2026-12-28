@@ -528,13 +528,13 @@ class Controller {
         return true;
     }
 
-    // A short buzz on each of the last seconds of a rest, then the long one. Called by the set screen and the
+    // A short buzz on each of the last seconds of a rest (a setting), then the long one. Called by the set screen and the
     // sync clock, so each second is remembered: it buzzes once.
     function checkRest(nowSec) {
         if (checkRestOver(nowSec)) {
             return :over;
         }
-        if (Haptics.restTickedAt == nowSec || !Rest.isCountdown(Store.rest(), nowSec)) {
+        if (Haptics.restTickedAt == nowSec || !Rest.isCountdown(Store.rest(), nowSec) || !Prefs.restCountdown()) {
             return null;
         }
         Haptics.restTickedAt = nowSec;

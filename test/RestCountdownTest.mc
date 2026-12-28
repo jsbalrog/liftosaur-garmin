@@ -9,6 +9,7 @@ module CountdownUtil {
         c.logSet(5, 40.0);
         Haptics.restBuzzedAt = null;
         Haptics.restTickedAt = null;
+        Prefs.setRestCountdown(true);
         return c;
     }
 
@@ -78,5 +79,30 @@ function controllerDoesNotTickAfterRestIsSkipped(logger as Test.Logger) as Boole
     c.skipRest();
     Test.assert(c.checkRest(end - 2) == null);
     Test.assert(c.checkRest(end) == null);
+    return true;
+}
+
+(:test)
+function controllerOnlyBuzzesAtZeroWithTheCountdownOff(logger as Test.Logger) as Boolean {
+    var c = CountdownUtil.resting();
+    var end = CountdownUtil.endOf(Store.rest());
+    Prefs.setRestCountdown(false);
+    var results = [c.checkRest(end - 3), c.checkRest(end - 2), c.checkRest(end - 1), c.checkRest(end)];
+    // Settings outlive the test, so this goes back on before anything can fail.
+    Prefs.setRestCountdown(true);
+    Test.assert(results[0] == null);
+    Test.assert(results[1] == null);
+    Test.assert(results[2] == null);
+    Test.assertEqual(results[3], :over);
+    return true;
+}
+
+(:test)
+function restCountdownSettingIsRemembered(logger as Test.Logger) as Boolean {
+    Prefs.setRestCountdown(false);
+    var off = Prefs.restCountdown();
+    Prefs.setRestCountdown(true);
+    Test.assert(!off);
+    Test.assert(Prefs.restCountdown());
     return true;
 }

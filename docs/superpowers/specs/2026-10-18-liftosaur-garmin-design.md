@@ -160,7 +160,7 @@ The watch shows one field at a time: reps, left reps, weight, RPE, then each pro
 There is no separate rest screen. After a logged set the watch shows the next set at once, with the rest timer as a small line above the exercise name, as in the Liftosaur Apple Watch app.
 
 - The line shows "Rest 1:23" in amber while time remains. It is computed from the logged time plus `timer`, so it stays correct after an app restart.
-- The watch buzzes briefly at 3, 2 and 1 seconds, and longer at zero. The line then counts up in green as overtime, for example "Rest +0:12".
+- The watch buzzes briefly at 3, 2 and 1 seconds (unless "Rest countdown" is off), and longer at zero. The line then counts up in green as overtime, for example "Rest +0:12".
 - The rest ends when the next set is logged, which starts a new rest.
 - While the rest line shows, the grey status banner moves to the bottom of the screen.
 

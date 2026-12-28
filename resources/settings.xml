@@ -8,4 +8,7 @@
     <setting propertyKey="@Properties.showClock" title="@Strings.ClockTitle">
         <settingConfig type="boolean"/>
     </setting>
+    <setting propertyKey="@Properties.restCountdown" title="@Strings.CountdownTitle">
+        <settingConfig type="boolean"/>
+    </setting>
 </settings>
