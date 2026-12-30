@@ -423,3 +423,42 @@ function activeSetSubmissionUsesRefreshedPhoneValues(logger as Test.Logger) as B
     }
     return true;
 }
+
+(:test)
+module OneSidedUtil {
+    // Changes the reps on the set screen of a one-sided set (5 programmed), then goes through the
+    // Input screen, changing the fields by steps. Returns the values sent to Liftosaur.
+    function logged(repsChange, steps, rec) {
+        Store.clearAll();
+        var raw = Fixtures.workoutRaw([]);
+        raw["entries"][0]["warmupSets"][0]["isUnilateral"] = true;
+        Store.setWorkout(SlimWorkout.slim(raw));
+        var view = new ActiveSetView();
+        view.current();
+        view.adjust(repsChange);
+        var api = new FakeApi();
+        var app = Toybox.Application.getApp();
+        var original = app.controller;
+        app.controller = new Controller(api, rec, new FakeUi());
+        try {
+            var input = view.logSet();
+            for (var i = 0; i < steps.size(); i++) {
+                if (steps[i] != 0) {
+                    input.step(steps[i]);
+                }
+                input.next();
+            }
+            return api.last()["body"]["completed"];
+        } finally {
+            app.controller = original;
+        }
+    }
+}
+
+(:test)
+function oneSidedSetTappedThroughSavesTheChangedRepsOnBothSides(logger as Test.Logger) as Boolean {
+    var c = OneSidedUtil.logged(-1, [0], new FakeRec());
+    Test.assertEqual(c["reps"], 4);
+    Test.assertEqual(c["repsLeft"], 4);
+    return true;
+}

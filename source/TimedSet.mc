@@ -56,6 +56,8 @@ module TimedSet {
         if (sides.size() == 2) {
             c["setTimerLeft"] = sides[0];
             c["setTimer"] = sides[1];
+            // Without it, Liftosaur records the programmed reps for the left side.
+            c["repsLeft"] = c["reps"];
         } else {
             c["setTimer"] = sides[0];
         }

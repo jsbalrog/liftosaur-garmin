@@ -3,11 +3,12 @@ import Toybox.Lang;
 // The values a set asks for before it can be logged: left reps, an asked weight, RPE and prompted variables.
 // A field is {"key", "label", "value", "step", "min", "max", "kind" (:reps, :weight, :number), "unit"}.
 module Prompt {
-    function fields(entry, set, unit) {
+    // reps is the number on the set screen, which can differ from the programmed reps.
+    function fields(entry, set, unit, reps) {
         var done = set["completed"];
         var out = [];
         if (set["isUnilateral"] == true && set["setTimer"] == null) {
-            var left = done != null && done["repsLeft"] != null ? done["repsLeft"] : set["reps"];
+            var left = done != null && done["repsLeft"] != null ? done["repsLeft"] : reps;
             out.add(field("repsLeft", "Reps (left)", left == null ? 0 : left, 1, 0, null, :reps, null));
         }
         if (set["askWeight"] == true) {

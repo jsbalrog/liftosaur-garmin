@@ -27,7 +27,7 @@ module Preview {
     function showPrompt() {
         var set = {"reps" => 5, "weight" => "102.5kg", "rpe" => 8, "logRpe" => true, "askWeight" => false,
             "isUnilateral" => false, "setTimer" => null, "plates" => null, "completed" => null};
-        var fields = Prompt.fields({"promptedVars" => [{"name" => "Training max", "value" => "110kg"}]}, set, "kg");
+        var fields = Prompt.fields({"promptedVars" => [{"name" => "Training max", "value" => "110kg"}]}, set, "kg", 5);
         var view = new PromptView("Bench Press", fields, new Lang.Method(Preview, :noop), "LOG");
         WatchUi.pushView(view, new PromptDelegate(view), WatchUi.SLIDE_IMMEDIATE);
     }
