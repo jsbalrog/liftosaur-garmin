@@ -1,6 +1,6 @@
 import Toybox.Lang;
 
-// The values a set asks for before it can be logged: left reps, an asked weight, RPE and prompted variables.
+// The values a set asks for before it can be logged: the reps of each side, an asked weight, RPE and prompted variables.
 // A field is {"key", "label", "value", "step", "min", "max", "kind" (:reps, :weight, :number), "unit"}.
 module Prompt {
     // reps is the number on the set screen, which can differ from the programmed reps.
@@ -10,6 +10,8 @@ module Prompt {
         if (set["isUnilateral"] == true && set["setTimer"] == null) {
             var left = done != null && done["repsLeft"] != null ? done["repsLeft"] : reps;
             out.add(field("repsLeft", "Reps (left)", left == null ? 0 : left, 1, 0, null, :reps, null));
+            // Liftosaur keeps the right side in "reps".
+            out.add(field("reps", "Reps (right)", reps == null ? 0 : reps, 1, 0, null, :reps, null));
         }
         if (set["askWeight"] == true) {
             var p = Weight.parse(done != null && done["weight"] != null ? done["weight"] : set["weight"]);
@@ -69,7 +71,7 @@ module Prompt {
         return Weight.formatNumber(v);
     }
 
-    // base holds reps and the box weight; the fields add the rest.
+    // base holds reps and the box weight; the fields add the rest, and replace reps on a one-sided set.
     function completed(base, fields) {
         var c = {};
         var keys = base.keys();
@@ -81,7 +83,7 @@ module Prompt {
             var f = fields[i];
             var key = f["key"];
             var value = f["kind"] == :weight ? Weight.format(f["value"], f["unit"]) : f["value"];
-            if (key.equals("repsLeft") || key.equals("weight") || key.equals("rpe")) {
+            if (key.equals("repsLeft") || key.equals("reps") || key.equals("weight") || key.equals("rpe")) {
                 c[key] = value;
             } else {
                 userVars[key.substring(4, key.length())] = value;

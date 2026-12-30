@@ -295,7 +295,7 @@ class ActiveSetView extends WatchUi.View {
         var fields = Prompt.fields(c[0], c[1], SlimWorkout.unit(Store.workout()), _reps);
         if (fields.size() > 0) {
             var base = getController().completedFor(c[1], _reps, _weight);
-            var log = new PromptLog(self, pos, base, _reps, _weight, c[1]["completed"] != null);
+            var log = new PromptLog(self, pos, base, _weight, c[1]["completed"] != null);
             var view = new PromptView(c[0]["name"], fields, log.method(:run), "LOG");
             WatchUi.pushView(view, new PromptDelegate(view), WatchUi.SLIDE_LEFT);
             return view;

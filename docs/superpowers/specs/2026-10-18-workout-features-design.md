@@ -48,10 +48,10 @@ The set screen shows a *viewed* set. By default it follows the cursor (the first
 
 ## Phase 3: input screen for special sets
 
-- After Start on a set that needs input, the watch opens the Input screen instead of logging at once. `Prompt.fields(entry, set)` lists the fields in order: `repsLeft` (unilateral, not timed), `weight` (`askWeight`), `rpe` (`logRpe`), then one per prompted variable.
+- After Start on a set that needs input, the watch opens the Input screen instead of logging at once. `Prompt.fields(entry, set)` lists the fields in order: `repsLeft` and `reps` (unilateral, not timed; `reps` is the right side), `weight` (`askWeight`), `rpe` (`logRpe`), then one per prompted variable.
 - Each field shows its name, a large value box, and "n of m". Up and Down change the value, Start goes to the next field, the last Start logs the set, Back goes to the previous field or closes the screen.
-- Starting values and steps: left reps start at the reps value and step by 1; weight starts at the target or the last weight and steps by 2.5 kg or 5 lb; RPE starts at the target or 8, steps by 0.5 between 1 and 10; a numeric variable starts at its value and steps by 1 (0.5 when it has a fraction); a weight variable ("100kg") steps by 2.5 kg or 5 lb; a percent variable steps by 1.
-- `Prompt.completed(...)` builds the `completed` body: `repsLeft`, `weight`, `rpe`, and `userVars`.
+- Starting values and steps: left and right reps start at the reps on the set screen and step by 1; weight starts at the target or the last weight and steps by 2.5 kg or 5 lb; RPE starts at the target or 8, steps by 0.5 between 1 and 10; a numeric variable starts at its value and steps by 1 (0.5 when it has a fraction); a weight variable ("100kg") steps by 2.5 kg or 5 lb; a percent variable steps by 1.
+- `Prompt.completed(...)` builds the `completed` body: `repsLeft`, `reps`, `weight`, `rpe`, and `userVars`.
 - `SlimWorkout.needsPhone` then returns false for these sets; only timed sets need Phase 4.
 
 ## Phase 4: timed sets

@@ -71,9 +71,11 @@ class FakeRec {
     var lastFit = null;
     var lastExerciseId = null;
     var lastUnit = null;
+    var lastReps = null;
     var lastTotals = null;
     function lap(label, setNumber, isWarmup, reps, weight, unit, fit, exerciseId) {
         laps++;
+        lastReps = reps;
         lastUnit = unit;
         lastFit = fit;
         lastExerciseId = exerciseId;
