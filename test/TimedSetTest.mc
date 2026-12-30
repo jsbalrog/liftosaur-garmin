@@ -39,3 +39,96 @@ function timedSetCompletedBody(logger as Test.Logger) as Boolean {
     Test.assertEqual(two["weight"], "10kg");
     return true;
 }
+
+(:test)
+module TimedInputUtil {
+    // Starts the first set (5 x 40 kg) as a 30 s hold with extra values, on a controller with a fake API.
+    // Returns [timer view, api, rec]; restore puts the app's own controller back.
+    var _original;
+
+    function start(extra) {
+        Store.clearAll();
+        var raw = Fixtures.workoutRaw([]);
+        var set = raw["entries"][0]["warmupSets"][0];
+        set["setTimer"] = 30;
+        var keys = extra.keys();
+        for (var i = 0; i < keys.size(); i++) {
+            set[keys[i]] = extra[keys[i]];
+        }
+        Store.setWorkout(SlimWorkout.slim(raw));
+        var api = new FakeApi();
+        var rec = new FakeRec();
+        rec.active = true;
+        var app = Toybox.Application.getApp();
+        _original = app.controller;
+        app.controller = new Controller(api, rec, new FakeUi());
+        var view = new ActiveSetView();
+        view.current();
+        return [view.logSet(), api, rec];
+    }
+
+    function restore() {
+        var app = Toybox.Application.getApp();
+        app.controller = _original;
+    }
+}
+
+// Liftosaur refuses a set that asks for RPE without one, which stops the sync.
+(:test)
+function timedSetWithRpeAsksForItAfterTheHold(logger as Test.Logger) as Boolean {
+    var t = TimedInputUtil.start({"logRpe" => true, "rpe" => 7});
+    try {
+        var input = t[0].finishSide(28);
+        // Nothing is logged until the RPE is in.
+        Test.assertEqual(t[1].pending(), 0);
+        Test.assertEqual(t[2].laps, 0);
+        Test.assert(input != null);
+        Test.assertEqual(input.fields.size(), 1);
+        Test.assertEqual(input.fields[0]["key"], "rpe");
+        input.step(1);
+        input.next();
+        var c = t[1].last()["body"]["completed"];
+        Test.assert(TestUtil.near(c["rpe"], 7.5));
+        Test.assertEqual(c["setTimer"], 28);
+        Test.assertEqual(c["reps"], 5);
+        Test.assertEqual(c["weight"], "40kg");
+        Test.assertEqual(t[2].laps, 1);
+    } finally {
+        TimedInputUtil.restore();
+    }
+    return true;
+}
+
+(:test)
+function timedOneSidedSetAsksOnceAfterBothSides(logger as Test.Logger) as Boolean {
+    var t = TimedInputUtil.start({"logRpe" => true, "askWeight" => true, "isUnilateral" => true});
+    try {
+        Test.assert(t[0].finishSide(20) == null);
+        var input = t[0].finishSide(30);
+        Test.assertEqual(input.fields.size(), 2);
+        input.step(1);
+        input.next();
+        input.next();
+        var c = t[1].last()["body"]["completed"];
+        Test.assertEqual(c["setTimerLeft"], 20);
+        Test.assertEqual(c["setTimer"], 30);
+        Test.assertEqual(c["weight"], "42.5kg");
+        Test.assert(TestUtil.near(c["rpe"], 8.0));
+    } finally {
+        TimedInputUtil.restore();
+    }
+    return true;
+}
+
+(:test)
+function timedSetWithoutInputsLogsWhenTheHoldEnds(logger as Test.Logger) as Boolean {
+    var t = TimedInputUtil.start({});
+    try {
+        Test.assert(t[0].finishSide(30) == null);
+        Test.assertEqual(t[1].last()["body"]["completed"]["setTimer"], 30);
+        Test.assertEqual(t[2].laps, 1);
+    } finally {
+        TimedInputUtil.restore();
+    }
+    return true;
+}

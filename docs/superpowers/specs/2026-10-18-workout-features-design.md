@@ -59,6 +59,7 @@ The set screen shows a *viewed* set. By default it follows the cursor (the first
 - Start on a timed set opens the Timer screen: a 5-second "Get ready" ring in yellow, then a clock "0:12 / 1:00" with a purple ring that fills toward the target.
 - At the target the watch buzzes and logs the set with `setTimer` set to the target. Start during the clock logs the elapsed time early. Back cancels.
 - A unilateral timed set runs Left, then Right, and logs `setTimerLeft` and `setTimer`.
+- A timed set that also asks for a weight, RPE or variables opens the Input screen after the hold, and is logged from there.
 - `TimedSet` (pure): the phase, elapsed and remaining for a given start time and now, and the `completed` body.
 
 ## Phase 5: overview, add set, discard

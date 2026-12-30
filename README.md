@@ -28,7 +28,7 @@ Every control works by touch alone, so the app also runs on touch watches withou
 
 Exercises can be done in any order: after you log a set of an exercise, the watch stays on that exercise until its sets are done, then goes back to the program order. The workout overview lists each exercise with its sets done and next set ("Now · 1/3 · 5×100kg"), and opens on the current one.
 
-Sets with RPE, left reps, an asked weight ("?") or program variables open an Input screen: Up / Down change the value, Start goes on. Timed sets open a 5-second get-ready ring, then a clock that logs at the target; Start logs early. One-sided timed sets run left, then right.
+Sets with RPE, left reps, an asked weight ("?") or program variables open an Input screen: Up / Down change the value, Start goes on. Timed sets open a 5-second get-ready ring, then a clock that logs at the target; Start logs early. One-sided timed sets run left, then right. A timed set that also needs an RPE or another value asks for it after the hold.
 
 The menu also has Pause, Save & finish, Discard Garmin activity and Discard workout (the Liftosaur workout and the Garmin activity). The Waiting screen's menu has "Resend N sets" when sets failed to sync.
 

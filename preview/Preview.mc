@@ -9,7 +9,7 @@ module Preview {
 
     // Opens the Timer screen on a one-sided plank, in get-ready or 12 s into the clock.
     function showTimed() {
-        var view = new TimedView("Side Plank", 60, true, null, [3, 0], {"reps" => 1}, 1, null);
+        var view = new TimedView("Side Plank", 60, true, null, [3, 0], {"reps" => 1}, 1, null, []);
         view.run = TimedSet.begin(Controller.nowSec() - (PreviewMode.MODE.equals("timed") ? 2 : 17), 60);
         WatchUi.pushView(view, new TimedDelegate(view), WatchUi.SLIDE_IMMEDIATE);
     }
