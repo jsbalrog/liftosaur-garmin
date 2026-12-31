@@ -203,6 +203,12 @@ class ActiveSetView extends WatchUi.View {
         return true;
     }
 
+    function weightField() {
+        var f = Prompt.field("weight", "Weight (" + _unit + ")", _weight, _step, 0, null, :weight, _unit);
+        f["start"] = _sourceValues["weight"];
+        return f;
+    }
+
     // A tapped box opens a value screen with − and +, for watches without Up and Down.
     function editField(kind) {
         var c = current();
@@ -212,11 +218,27 @@ class ActiveSetView extends WatchUi.View {
         _field = kind;
         var f = kind == :reps
             ? Prompt.field("reps", "Reps", _reps, 1, 0, null, :reps, null)
-            : Prompt.field("weight", "Weight (" + _unit + ")", _weight, _step, 0, null, :weight, _unit);
+            : weightField();
         f["initialValue"] = f["value"];
         var view = new PromptView(c[0]["name"], [f], method(:setValue), "DONE");
         WatchUi.pushView(view, new PromptDelegate(view), WatchUi.SLIDE_UP);
         return view;
+    }
+
+    // Opens the number pad on the set's weight.
+    function typeWeight() {
+        var c = current();
+        if (c == null || _weight == null) {
+            return null;
+        }
+        _field = :weight;
+        var view = new KeypadView(weightField(), method(:setTyped));
+        WatchUi.pushView(view, new KeypadDelegate(view), WatchUi.SLIDE_UP);
+        return view;
+    }
+
+    function setTyped(f) {
+        setValue([f]);
     }
 
     function setValue(fields) {
@@ -237,8 +259,7 @@ class ActiveSetView extends WatchUi.View {
         if (_field == :reps) {
             _reps = _reps + dir < 0 ? 0 : _reps + dir;
         } else if (_weight != null) {
-            var next = _weight + dir * _step;
-            _weight = next < 0 ? 0.0 : next;
+            _weight = Weight.next(_weight, dir, _step, _sourceValues["weight"]);
         }
         WatchUi.requestUpdate();
     }

@@ -54,3 +54,45 @@ function weightConvertsBetweenUnits(logger as Test.Logger) as Boolean {
     Test.assert(TestUtil.near(Weight.convert(60.0, "kg", "kg"), 60.0));
     return true;
 }
+
+(:test)
+function weightStepsToTheNextMultiple(logger as Test.Logger) as Boolean {
+    Test.assertEqual(Weight.next(102.5, 1, 5.0, null), 105.0);
+    Test.assertEqual(Weight.next(102.5, -1, 5.0, null), 100.0);
+    Test.assertEqual(Weight.next(101.0, 1, 5.0, null), 105.0);
+    Test.assertEqual(Weight.next(104.0, -1, 5.0, null), 100.0);
+    Test.assertEqual(Weight.next(105.0, 1, 5.0, null), 110.0);
+    Test.assertEqual(Weight.next(105.0, -1, 5.0, null), 100.0);
+    Test.assertEqual(Weight.next(61.25, 1, 2.5, null), 62.5);
+    Test.assertEqual(Weight.next(61.25, -1, 2.5, null), 60.0);
+    return true;
+}
+
+(:test)
+function weightStepStopsAtTheStartingWeight(logger as Test.Logger) as Boolean {
+    Test.assertEqual(Weight.next(105.0, -1, 5.0, 102.5), 102.5);
+    Test.assertEqual(Weight.next(102.5, -1, 5.0, 102.5), 100.0);
+    Test.assertEqual(Weight.next(100.0, 1, 5.0, 102.5), 102.5);
+    Test.assertEqual(Weight.next(102.5, 1, 5.0, 102.5), 105.0);
+    // A starting weight out of reach of this step changes nothing.
+    Test.assertEqual(Weight.next(110.0, -1, 5.0, 102.5), 105.0);
+    Test.assertEqual(Weight.next(110.0, 1, 5.0, 102.5), 115.0);
+    return true;
+}
+
+(:test)
+function weightStepNeverGoesBelowZero(logger as Test.Logger) as Boolean {
+    Test.assertEqual(Weight.next(2.5, -1, 5.0, 2.5), 0.0);
+    Test.assertEqual(Weight.next(0.0, -1, 5.0, 2.5), 0.0);
+    Test.assertEqual(Weight.next(0.0, 1, 5.0, 2.5), 2.5);
+    return true;
+}
+
+(:test)
+function weightStepIgnoresRoundingNoise(logger as Test.Logger) as Boolean {
+    // A weight converted from the other unit can miss its multiple by a hair.
+    Test.assertEqual(Weight.next(104.9999, 1, 5.0, null), 110.0);
+    Test.assertEqual(Weight.next(105.0001, -1, 5.0, null), 100.0);
+    Test.assertEqual(Weight.next(100.0, 1, 5.0, 100.0001), 105.0);
+    return true;
+}

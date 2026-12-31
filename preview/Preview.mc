@@ -39,6 +39,14 @@ module Preview {
         WatchUi.pushView(view, new PromptDelegate(view), WatchUi.SLIDE_IMMEDIATE);
     }
 
+    // The number pad, part way through typing a weight.
+    function showKeypad() {
+        var f = Prompt.field("weight", "Weight (lb)", 102.5, 5.0, 0, null, :weight, "lb");
+        var view = new KeypadView(f, new Lang.Method(Preview, :noop));
+        view.text = "105.5";
+        WatchUi.pushView(view, new KeypadDelegate(view), WatchUi.SLIDE_IMMEDIATE);
+    }
+
     function noop(fields) {
     }
 
@@ -127,7 +135,7 @@ module Preview {
             c._preview = SlimWorkout.slim(raw(0));
             c._ui.showStart();
         } else {
-            var done = {"rest" => 2, "over" => 2, "browse" => 2, "prompt" => 4, "timed" => 4, "timedwork" => 4, "menu" => 2, "overview" => 5, "norest" => 0, "edit" => 4, "rpe" => 4, "hold" => 8, "done" => 9}[mode];
+            var done = {"rest" => 2, "over" => 2, "browse" => 2, "prompt" => 4, "timed" => 4, "timedwork" => 4, "menu" => 2, "overview" => 5, "norest" => 0, "edit" => 4, "keypad" => 4, "rpe" => 4, "hold" => 8, "done" => 9}[mode];
             c.takeOver(raw(done));
             if (mode.equals("rest")) {
                 Store.setRest({"at" => Controller.nowSec() - 48, "dur" => 90});
@@ -138,6 +146,9 @@ module Preview {
             if (mode.equals("prompt") || mode.equals("edit")) {
                 timer = new Timer.Timer();
                 timer.start(new Lang.Method(Preview, mode.equals("edit") ? :showEdit : :showPrompt), 500, false);
+            } else if (mode.equals("keypad")) {
+                timer = new Timer.Timer();
+                timer.start(new Lang.Method(Preview, :showKeypad), 500, false);
             } else if (mode.equals("menu") || mode.equals("overview")) {
                 timer = new Timer.Timer();
                 timer.start(new Lang.Method(Preview, :showMenu), 500, false);

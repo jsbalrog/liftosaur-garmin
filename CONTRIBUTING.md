@@ -155,7 +155,7 @@ scripts/preview.sh rest venu3
 scripts/preview.sh rest venusq2
 ```
 
-Modes: `rest`, `over`, `norest`, `hold`, `done`, `start`, `waiting`, `checking`, `saved`, `discarded`, `error`, `nokey`, `browse`, `prompt`, `edit`, `rpe`, `timed`, `timedwork`, `menu`, `overview`. Take the screenshot of the simulator window with macOS: Cmd+Shift+4, then Space, then click the window. If your change adds a screen that no mode shows, add a mode to `preview/Preview.mc` and `scripts/preview.sh`.
+Modes: `rest`, `over`, `norest`, `hold`, `done`, `start`, `waiting`, `checking`, `saved`, `discarded`, `error`, `nokey`, `browse`, `prompt`, `edit`, `keypad`, `rpe`, `timed`, `timedwork`, `menu`, `overview`. Take the screenshot of the simulator window with macOS: Cmd+Shift+4, then Space, then click the window. If your change adds a screen that no mode shows, add a mode to `preview/Preview.mc` and `scripts/preview.sh`.
 
 Every control must work both ways:
 
