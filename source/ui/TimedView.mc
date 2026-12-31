@@ -3,6 +3,7 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 // Runs a timed set: get ready, then the clock; one-sided sets run left, then right.
+// A set that asks for more values (fields, from Prompt.fields) gets the Input screen before it is logged.
 class TimedView extends WatchUi.View {
     var run;
     var sides = [];
@@ -14,9 +15,10 @@ class TimedView extends WatchUi.View {
     var _base;
     var _reps;
     var _weight;
+    var _fields;
     var _finished = false;
 
-    function initialize(title, target, unilateral, active, pos, base, reps, weight) {
+    function initialize(title, target, unilateral, active, pos, base, reps, weight, fields) {
         View.initialize();
         _title = title;
         _target = target;
@@ -26,6 +28,7 @@ class TimedView extends WatchUi.View {
         _base = base;
         _reps = reps;
         _weight = weight;
+        _fields = fields;
         run = TimedSet.begin(Controller.nowSec(), target);
     }
 
@@ -55,17 +58,26 @@ class TimedView extends WatchUi.View {
         WatchUi.requestUpdate();
     }
 
+    // Returns the Input screen when the set needs it.
     function finishSide(seconds) {
         Haptics.buzz(400);
         sides.add(seconds);
         if (_unilateral && sides.size() == 1) {
             run = TimedSet.begin(Controller.nowSec(), _target);
-            return;
+            return null;
         }
         _finished = true;
+        var completed = TimedSet.completed(_base, sides);
+        if (_fields.size() > 0) {
+            var log = new PromptLog(_active, _pos, completed, _weight, false);
+            var view = new PromptView(_title, _fields, log.method(:run), "LOG");
+            WatchUi.switchToView(view, new PromptDelegate(view), WatchUi.SLIDE_LEFT);
+            return view;
+        }
         WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
         _active.backToCurrent();
-        getController().logCompleted(_pos[0], _pos[1], TimedSet.completed(_base, sides), _reps, _weight);
+        getController().logCompleted(_pos[0], _pos[1], completed, _reps, _weight);
+        return null;
     }
 
     function onUpdate(dc) {

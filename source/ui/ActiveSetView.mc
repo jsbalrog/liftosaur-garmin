@@ -307,13 +307,13 @@ class ActiveSetView extends WatchUi.View {
             return;
         }
         var pos = c[2];
+        var fields = Prompt.fields(c[0], c[1], SlimWorkout.unit(Store.workout()), _reps);
         if (c[1]["setTimer"] != null && c[1]["completed"] == null) {
             var base = getController().completedFor(c[1], _reps, _weight);
-            var timed = new TimedView(c[0]["name"], c[1]["setTimer"], c[1]["isUnilateral"] == true, self, pos, base, _reps, _weight);
+            var timed = new TimedView(c[0]["name"], c[1]["setTimer"], c[1]["isUnilateral"] == true, self, pos, base, _reps, _weight, fields);
             WatchUi.pushView(timed, new TimedDelegate(timed), WatchUi.SLIDE_LEFT);
-            return;
+            return timed;
         }
-        var fields = Prompt.fields(c[0], c[1], SlimWorkout.unit(Store.workout()), _reps);
         if (fields.size() > 0) {
             var base = getController().completedFor(c[1], _reps, _weight);
             var log = new PromptLog(self, pos, base, _weight, c[1]["completed"] != null);
