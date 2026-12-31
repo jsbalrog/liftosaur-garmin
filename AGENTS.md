@@ -34,14 +34,14 @@ Builds and tests need the Connect IQ SDK (found by `scripts/sdk.sh`), Java 17, `
 LiftosaurApp ── getInitialView builds ──> Controller ──> Ui (switches views)
                                             │   └──> Recording (Garmin activity: laps, HR, save)
                                             └──> Sync ──> Api ──> makeWebRequest via the phone
-Store (Application.Storage): workout, queue, rest, skipped, focus, rec, halt, notSynced, glance
+Store (Application.Storage): workout, queue, rest, skipped, focus, stay, rec, halt, notSynced, glance
 ```
 
 - **Controller** (`source/Controller.mc`) owns the flow: boot, start, log, save, undo, add set, finish, discard, phone-finish. It changes `Store` first (optimistic), queues the write, then calls `Sync.drain()`.
 - **Sync** (`source/Sync.mc`) sends the queue in order: consecutive set writes for one workout go as one batch (`Queue.headRunLength`). It retries with backoff, polls `GET /workout/current` every 15 s during a workout, adopts the server's workout (`SlimWorkout.applyPending` re-applies unsent writes on top), and reports `onWorkoutGone`, `onHalt`, `onSetsSent`.
 - **Pure modules** hold every rule and are where tests go: `Look` (what screens show), `Nav` (moving between sets), `FitExercise` (Liftosaur exercise → FIT exercise category and name), `Prompt` (input fields), `TimedSet`, `Weight`, `Rest`, `Queue`, `Requests` (request bodies), `ErrorPolicy` (status → action), `SlimWorkout` (shrinks the API payload, cursor), `DayPick`, `ApiKey`, `GlanceText`.
 - **Views** in `source/ui/` read `Store`, call pure modules and draw. `Theme.drawRows` lays out a stack of rows sized from the watch's fonts (`Theme.TIERS`, largest that fits); never use fixed pixel sizes.
-- **Cursor** (the set to do next): `Store.cursor()`, which is `SlimWorkout.cursorAt` with the focus (the `entryId` of the exercise last logged). Don't call `SlimWorkout.cursor` from app code; it ignores the focus.
+- **Cursor** (the set to do next): `Store.cursor()`, which is `SlimWorkout.cursorAt` with the focus (the `entryId` of the exercise last logged). It follows Liftosaur's `Progress_getNextEntry`: supersets alternate, except after a warmup or an undo (`Store.stay`); then the next open exercise forward, wrapping around. Don't call `SlimWorkout.cursor` from app code; it ignores the focus.
 - **Background sync** (`source/BgSync.mc`, `source/BgService.mc`): when the app closes with sets queued, `BgSchedule` registers a one-shot temporal event 5 minutes on. `BgService` then sends the queue with `BgSync`, retries every 5 minutes while offline, and on any other failure leaves the queue for the app and asks to open it (`Background.requestApplicationWake`). Opening the app cancels the event, so the app and the background never send at once.
 - **Glance and complication**: `Store.setGlance` stores the next or ongoing day for the glance (`GlanceView`, `(:glance)`) and publishes it as complication 0 (`Face.publish`, `resources/complications.xml`) for watch faces.
 - **Ticker** (`source/Ticker.mc`) is the one timer the screens share. Sync owns the only other timer.

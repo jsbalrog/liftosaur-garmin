@@ -26,6 +26,7 @@ module SlimWorkout {
                 "exerciseId" => e["exerciseId"],
                 "name" => e["name"],
                 "equipment" => e["equipment"],
+                "superset" => e["superset"],
                 "hasUpdateScript" => e["hasUpdateScript"],
                 "promptedVars" => e["promptedVars"],
                 "sets" => sets
@@ -73,24 +74,42 @@ module SlimWorkout {
         return null;
     }
 
-    // The next set of the exercise last logged (focus is its entryId), so exercises can be done in any order;
-    // when that exercise has no open set left, the program order.
-    function cursorAt(w, skipped, focus) {
-        if (w != null && focus != null) {
-            var entries = w["entries"];
-            for (var i = 0; i < entries.size(); i++) {
-                if (!focus.equals(entries[i]["entryId"])) {
-                    continue;
-                }
-                var sets = entries[i]["sets"];
-                for (var j = 0; j < sets.size(); j++) {
-                    if (sets[j]["completed"] == null && skipped.indexOf(sets[j]["setId"]) < 0) {
-                        return [i, j];
-                    }
-                }
+    // The first set of an exercise that is neither done nor skipped, or -1.
+    function openSet(entry, skipped) {
+        var sets = entry["sets"];
+        for (var j = 0; j < sets.size(); j++) {
+            if (sets[j]["completed"] == null && skipped.indexOf(sets[j]["setId"]) < 0) {
+                return j;
             }
         }
-        return cursor(w, skipped);
+        return -1;
+    }
+
+    // The set after the one last logged, as in Liftosaur: the next exercise of its superset; otherwise the rest
+    // of its own exercise (focus is its entryId); then the next open exercise, wrapping to the first.
+    // stay holds a superset on the focused exercise: after a warmup, or an undo.
+    function cursorAt(w, skipped, focus, stay) {
+        var ei = w == null || focus == null ? -1 : entryIndex(w, focus);
+        if (ei < 0) {
+            return cursor(w, skipped);
+        }
+        var entries = w["entries"];
+        var n = entries.size();
+        var superset = stay == true ? null : entries[ei]["superset"];
+        // The focused exercise comes last in its own superset round.
+        for (var k = 1; superset != null && k <= n; k++) {
+            var i = (ei + k) % n;
+            if (superset.equals(entries[i]["superset"]) && openSet(entries[i], skipped) >= 0) {
+                return [i, openSet(entries[i], skipped)];
+            }
+        }
+        for (var k = 0; k < n; k++) {
+            var i = (ei + k) % n;
+            if (openSet(entries[i], skipped) >= 0) {
+                return [i, openSet(entries[i], skipped)];
+            }
+        }
+        return null;
     }
 
     function findSet(w, setId) {

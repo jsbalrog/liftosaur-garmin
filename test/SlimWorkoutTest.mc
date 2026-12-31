@@ -99,17 +99,17 @@ function slimKeepsExerciseId(logger as Test.Logger) as Boolean {
 (:test)
 function cursorStaysOnFocusedExerciseUntilItIsDone(logger as Test.Logger) as Boolean {
     var w = SlimWorkout.slim(Fixtures.workoutRaw(["bencha"]));
-    var c = SlimWorkout.cursorAt(w, [], "bench_barbell");
+    var c = SlimWorkout.cursorAt(w, [], "bench_barbell", false);
     Test.assertEqual(c[0], 1);
     Test.assertEqual(c[1], 1);
     // Skipped sets of the focused exercise don't hold it.
-    c = SlimWorkout.cursorAt(w, ["benchb"], "bench_barbell");
+    c = SlimWorkout.cursorAt(w, ["benchb"], "bench_barbell", false);
     Test.assertEqual(c[0], 0);
     Test.assertEqual(c[1], 0);
     // No focus, or a focus no longer in the workout: program order.
-    Test.assertEqual(SlimWorkout.cursorAt(w, [], null)[0], 0);
-    Test.assertEqual(SlimWorkout.cursorAt(w, [], "gone")[0], 0);
+    Test.assertEqual(SlimWorkout.cursorAt(w, [], null, false)[0], 0);
+    Test.assertEqual(SlimWorkout.cursorAt(w, [], "gone", false)[0], 0);
     var done = SlimWorkout.slim(Fixtures.workoutRaw(["bencha", "benchb"]));
-    Test.assertEqual(SlimWorkout.cursorAt(done, [], "bench_barbell")[0], 0);
+    Test.assertEqual(SlimWorkout.cursorAt(done, [], "bench_barbell", false)[0], 0);
     return true;
 }

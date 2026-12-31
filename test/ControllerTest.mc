@@ -581,12 +581,12 @@ function controllerNewWorkoutForgetsTheFocusedExercise(logger as Test.Logger) as
     api.respond(200, {"data" => {"workout" => null}});
     api.respond(200, Fixtures.response(Fixtures.workoutRaw([])));
     // Left over from the last workout.
-    Store.setFocus("bench_barbell");
+    Store.setFocus("bench_barbell", false);
     c.startWorkout();
     api.respond(200, Fixtures.response(Fixtures.workoutRaw([])));
     Test.assert(Store.focus() == null);
     Test.assertEqual(Store.cursor()[0], 0);
-    Store.setFocus("bench_barbell");
+    Store.setFocus("bench_barbell", false);
     Store.clearAll();
     Test.assert(Store.focus() == null);
     return true;

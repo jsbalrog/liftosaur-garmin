@@ -27,7 +27,7 @@ Supported: 68 Garmin watches with Connect IQ API level 5 or higher: the five-but
 
 Every control works by touch alone, so the app also runs on touch watches without Up and Down buttons (Venu 2/3/4, Venu Sq 2, Venu X1, vivoactive 5/6, D2 Air X10). The Input screen has − and + buttons too. Holding Up, or tapping the number, types a weight there.
 
-Exercises can be done in any order: after you log a set of an exercise, the watch stays on that exercise until its sets are done, then goes back to the program order. The workout overview lists each exercise with its sets done and next set ("Now · 1/3 · 5×100kg"), and opens on the current one.
+Exercises can be done in any order: after you log a set of an exercise, the watch stays on that exercise until its sets are done, then goes on to the next exercise with sets left, and back to the first after the last. In a superset it alternates between the exercises, as Liftosaur does. The workout overview lists each exercise with its sets done and next set ("Now · 1/3 · 5×100kg"), and opens on the current one.
 
 Sets with RPE, left reps, an asked weight ("?") or program variables open an Input screen: Up / Down change the value, Start goes on. Timed sets open a 5-second get-ready ring, then a clock that logs at the target; Start logs early. One-sided timed sets run left, then right.
 
