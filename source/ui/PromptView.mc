@@ -177,15 +177,13 @@ class PromptLog {
     var _active;
     var _pos;
     var _base;
-    var _reps;
     var _weight;
     var _isEdit;
 
-    function initialize(active, pos, base, reps, weight, isEdit) {
+    function initialize(active, pos, base, weight, isEdit) {
         _active = active;
         _pos = pos;
         _base = base;
-        _reps = reps;
         _weight = weight;
         _isEdit = isEdit;
     }
@@ -198,7 +196,7 @@ class PromptLog {
                 _active.clearEdits();
             }
         } else {
-            getController().logCompleted(_pos[0], _pos[1], completed, _reps, _weight);
+            getController().logCompleted(_pos[0], _pos[1], completed, completed["reps"], _weight);
         }
     }
 }

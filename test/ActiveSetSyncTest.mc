@@ -243,7 +243,7 @@ function activeSetPromptSaveFollowsLaterPhoneValues(logger as Test.Logger) as Bo
     var original = app.controller;
     app.controller = controller;
     try {
-        var log = new PromptLog(view, [0, 0], {"reps" => 5, "weight" => "42.5kg"}, 5, 42.5, true);
+        var log = new PromptLog(view, [0, 0], {"reps" => 5, "weight" => "42.5kg"}, 42.5, true);
         log.run([]);
         Test.assertEqual(api.last()["body"]["completed"]["weight"], "42.5kg");
         var raw = Fixtures.workoutRaw(["squatw"]);
@@ -511,5 +511,56 @@ function activeSetTypedWeightNeedsAWeight(logger as Test.Logger) as Boolean {
     var view = ActiveSetSyncUtil.seed();
     ActiveSetSyncUtil.update(null, 5, null);
     Test.assert(view.typeWeight() == null);
+    return true;
+}
+
+(:test)
+module OneSidedUtil {
+    // Changes the reps on the set screen of a one-sided set (5 programmed), then goes through the
+    // Input screen, changing the fields by steps. Returns the values sent to Liftosaur.
+    function logged(repsChange, steps, rec) {
+        Store.clearAll();
+        var raw = Fixtures.workoutRaw([]);
+        raw["entries"][0]["warmupSets"][0]["isUnilateral"] = true;
+        Store.setWorkout(SlimWorkout.slim(raw));
+        var view = new ActiveSetView();
+        view.current();
+        view.adjust(repsChange);
+        var api = new FakeApi();
+        var app = Toybox.Application.getApp();
+        var original = app.controller;
+        app.controller = new Controller(api, rec, new FakeUi());
+        try {
+            var input = view.logSet();
+            for (var i = 0; i < steps.size(); i++) {
+                if (steps[i] != 0) {
+                    input.step(steps[i]);
+                }
+                input.next();
+            }
+            return api.last()["body"]["completed"];
+        } finally {
+            app.controller = original;
+        }
+    }
+}
+
+(:test)
+function oneSidedSetTappedThroughSavesTheChangedRepsOnBothSides(logger as Test.Logger) as Boolean {
+    var c = OneSidedUtil.logged(-1, [0, 0], new FakeRec());
+    Test.assertEqual(c["reps"], 4);
+    Test.assertEqual(c["repsLeft"], 4);
+    return true;
+}
+
+(:test)
+function oneSidedSetSendsEachSideAndLapsTheRightReps(logger as Test.Logger) as Boolean {
+    var rec = new FakeRec();
+    rec.active = true;
+    // Left 4 + 1, right 4 - 1.
+    var c = OneSidedUtil.logged(-1, [1, -1], rec);
+    Test.assertEqual(c["repsLeft"], 5);
+    Test.assertEqual(c["reps"], 3);
+    Test.assertEqual(rec.lastReps, 3);
     return true;
 }

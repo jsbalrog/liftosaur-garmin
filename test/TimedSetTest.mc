@@ -39,3 +39,13 @@ function timedSetCompletedBody(logger as Test.Logger) as Boolean {
     Test.assertEqual(two["weight"], "10kg");
     return true;
 }
+
+// Liftosaur fills missing left reps with the programmed reps, not the reps the set was logged with.
+(:test)
+function timedSetSendsTheRepsForBothSides(logger as Test.Logger) as Boolean {
+    var two = TimedSet.completed({"reps" => 3}, [40, 60]);
+    Test.assertEqual(two["reps"], 3);
+    Test.assertEqual(two["repsLeft"], 3);
+    Test.assert(!TimedSet.completed({"reps" => 3}, [55]).hasKey("repsLeft"));
+    return true;
+}

@@ -27,8 +27,18 @@ module Preview {
     function showPrompt() {
         var set = {"reps" => 5, "weight" => "102.5kg", "rpe" => 8, "logRpe" => true, "askWeight" => false,
             "isUnilateral" => false, "setTimer" => null, "plates" => null, "completed" => null};
-        var fields = Prompt.fields({"promptedVars" => [{"name" => "Training max", "value" => "110kg"}]}, set, "kg");
+        var fields = Prompt.fields({"promptedVars" => [{"name" => "Training max", "value" => "110kg"}]}, set, "kg", 5);
         var view = new PromptView("Bench Press", fields, new Lang.Method(Preview, :noop), "LOG");
+        WatchUi.pushView(view, new PromptDelegate(view), WatchUi.SLIDE_IMMEDIATE);
+    }
+
+    // The right side of a one-sided set with RPE.
+    function showSides() {
+        var set = {"reps" => 10, "weight" => "20kg", "rpe" => 8, "logRpe" => true, "askWeight" => false,
+            "isUnilateral" => true, "setTimer" => null, "plates" => null, "completed" => null};
+        var fields = Prompt.fields({"promptedVars" => []}, set, "kg", 8);
+        var view = new PromptView("Step Up", fields, new Lang.Method(Preview, :noop), "LOG");
+        view.index = 1;
         WatchUi.pushView(view, new PromptDelegate(view), WatchUi.SLIDE_IMMEDIATE);
     }
 
@@ -135,7 +145,7 @@ module Preview {
             c._preview = SlimWorkout.slim(raw(0));
             c._ui.showStart();
         } else {
-            var done = {"rest" => 2, "over" => 2, "browse" => 2, "prompt" => 4, "timed" => 4, "timedwork" => 4, "menu" => 2, "overview" => 5, "norest" => 0, "edit" => 4, "keypad" => 4, "rpe" => 4, "hold" => 8, "done" => 9}[mode];
+            var done = {"rest" => 2, "over" => 2, "browse" => 2, "prompt" => 4, "sides" => 4, "timed" => 4, "timedwork" => 4, "menu" => 2, "overview" => 5, "norest" => 0, "edit" => 4, "keypad" => 4, "rpe" => 4, "hold" => 8, "done" => 9}[mode];
             c.takeOver(raw(done));
             if (mode.equals("rest")) {
                 Store.setRest({"at" => Controller.nowSec() - 48, "dur" => 90});
@@ -149,6 +159,9 @@ module Preview {
             } else if (mode.equals("keypad")) {
                 timer = new Timer.Timer();
                 timer.start(new Lang.Method(Preview, :showKeypad), 500, false);
+            } else if (mode.equals("sides")) {
+                timer = new Timer.Timer();
+                timer.start(new Lang.Method(Preview, :showSides), 500, false);
             } else if (mode.equals("menu") || mode.equals("overview")) {
                 timer = new Timer.Timer();
                 timer.start(new Lang.Method(Preview, :showMenu), 500, false);

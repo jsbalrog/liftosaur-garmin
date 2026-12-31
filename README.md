@@ -29,7 +29,7 @@ Every control works by touch alone, so the app also runs on touch watches withou
 
 Exercises can be done in any order: after you log a set of an exercise, the watch stays on that exercise until its sets are done, then goes on to the next exercise with sets left, and back to the first after the last. In a superset it alternates between the exercises, as Liftosaur does. The workout overview lists each exercise with its sets done and next set ("Now · 1/3 · 5×100kg"), and opens on the current one.
 
-Sets with RPE, left reps, an asked weight ("?") or program variables open an Input screen: Up / Down change the value, Start goes on. Timed sets open a 5-second get-ready ring, then a clock that logs at the target; Start logs early. One-sided timed sets run left, then right.
+Sets with RPE, separate reps for each side, an asked weight ("?") or program variables open an Input screen: Up / Down change the value, Start goes on. One-sided sets ask for the left reps, then the right. Timed sets open a 5-second get-ready ring, then a clock that logs at the target; Start logs early. One-sided timed sets run left, then right.
 
 The menu also has Pause, Save & finish, Discard Garmin activity and Discard workout (the Liftosaur workout and the Garmin activity). The Waiting screen's menu has "Resend N sets" when sets failed to sync.
 
@@ -68,7 +68,7 @@ A developer build uses the key from `resources-secret/secrets.xml` only while th
 
 - `scripts/build.sh` builds `bin/LiftosaurGarmin.prg` for `fr170`, with your built-in key.
 - `scripts/test.sh` builds with unit tests and runs them in the simulator.
-- `scripts/preview.sh <mode> [device]` shows one screen with fake data, without a Liftosaur account or network. Modes: `rest`, `over`, `norest`, `hold`, `done`, `start`, `waiting`, `checking`, `saved`, `discarded`, `error`, `nokey`, `browse`, `prompt`, `edit`, `keypad`, `rpe`, `timed`, `timedwork`, `menu`, `overview`, `bg`. Example: `scripts/preview.sh rest fr255s`.
+- `scripts/preview.sh <mode> [device]` shows one screen with fake data, without a Liftosaur account or network. Modes: `rest`, `over`, `norest`, `hold`, `done`, `start`, `waiting`, `checking`, `saved`, `discarded`, `error`, `nokey`, `browse`, `prompt`, `sides`, `edit`, `keypad`, `rpe`, `timed`, `timedwork`, `menu`, `overview`, `bg`. Example: `scripts/preview.sh rest fr255s`.
 - `scripts/package.sh` builds `bin/LiftosaurGarmin.iq` for the Connect IQ Store: every watch, release mode, no key.
 - In VS Code: Command Palette → "Monkey C: Build for Device" → `fr170`.
 
