@@ -4,6 +4,15 @@ import Toybox.Test;
 
 (:test)
 module ControllerUtil {
+    function onStartScreen(api, rec, ui) {
+        Store.clearAll();
+        var c = new Controller(api, rec, ui);
+        c.boot();
+        api.respond(200, {"data" => {"workout" => null}});
+        api.respond(200, Fixtures.response(Fixtures.workoutRaw([])));
+        return c;
+    }
+
     function startedController(api, rec, ui) {
         Store.clearAll();
         var c = new Controller(api, rec, ui);
@@ -679,5 +688,57 @@ function controllerSetScreenOnItsWayOutDoesNotEndTheCheck(logger as Test.Logger)
     Test.assertEqual(rec.saved, 0);
     Test.assert(rec.isActive());
     Test.assertEqual(ui.lastShown(), "ended:checking");
+    return true;
+}
+
+(:test)
+function controllerStartPressedTwiceSendsOneStart(logger as Test.Logger) as Boolean {
+    var api = new FakeApi();
+    var c = ControllerUtil.onStartScreen(api, new FakeRec(), new FakeUi());
+    c.startWorkout();
+    c.startWorkout();
+    Test.assertEqual(api.pending(), 1);
+    // A start that failed can be tried again.
+    api.respond(-104, null);
+    c.startWorkout();
+    Test.assertEqual(api.pending(), 1);
+    Test.assertEqual(api.last()["path"], "/workout/start");
+    return true;
+}
+
+(:test)
+function controllerLateCurrentReplyDoesNotRestartTheWorkout(logger as Test.Logger) as Boolean {
+    var api = new FakeApi();
+    var rec = new FakeRec();
+    var ui = new FakeUi();
+    var c = ControllerUtil.onStartScreen(api, rec, ui);
+    // The app looks for the current workout again while the start is on its way (REFRESH, edited settings).
+    c.startWorkout();
+    c.boot();
+    api.respond(200, Fixtures.response(Fixtures.workoutRaw([])));
+    c.logSet(5, 40.0);
+    var rest = Store.rest();
+    var shown = ui.shown.size();
+    api.respond(200, Fixtures.response(Fixtures.workoutRaw([])));
+    Test.assertEqual(rec.started, 1);
+    Test.assert(Store.workout()["entries"][0]["sets"][0]["completed"] != null);
+    Test.assert(rest != null && Store.rest() != null);
+    Test.assertEqual(ui.shown.size(), shown);
+    return true;
+}
+
+(:test)
+function controllerLateRepliesLeaveTheWorkoutOnScreen(logger as Test.Logger) as Boolean {
+    var api = new FakeApi();
+    var ui = new FakeUi();
+    var c = ControllerUtil.startedController(api, new FakeRec(), ui);
+    var next = Fixtures.response(Fixtures.workoutRaw([]));
+    c.onStarted(-104, null);
+    c.onStarted(401, null);
+    c.onBootCurrent(-104, null);
+    c.onBootNext(200, next);
+    c.onPickedDay(200, next);
+    Test.assertEqual(ui.lastShown(), "active");
+    Test.assert(Store.halt() == null);
     return true;
 }
