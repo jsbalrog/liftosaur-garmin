@@ -67,7 +67,7 @@ A developer build uses the key from `resources-secret/secrets.xml` only while th
 
 - `scripts/build.sh` builds `bin/LiftosaurGarmin.prg` for `fr170`, with your built-in key.
 - `scripts/test.sh` builds with unit tests and runs them in the simulator.
-- `scripts/preview.sh <mode> [device]` shows one screen with fake data, without a Liftosaur account or network. Modes: `rest`, `over`, `norest`, `hold`, `done`, `start`, `waiting`, `error`, `nokey`, `browse`, `prompt`, `edit`, `rpe`, `timed`, `timedwork`, `menu`, `overview`, `bg`. Example: `scripts/preview.sh rest fr255s`.
+- `scripts/preview.sh <mode> [device]` shows one screen with fake data, without a Liftosaur account or network. Modes: `rest`, `over`, `norest`, `hold`, `done`, `start`, `waiting`, `checking`, `saved`, `discarded`, `error`, `nokey`, `browse`, `prompt`, `edit`, `rpe`, `timed`, `timedwork`, `menu`, `overview`, `bg`. Example: `scripts/preview.sh rest fr255s`.
 - `scripts/package.sh` builds `bin/LiftosaurGarmin.iq` for the Connect IQ Store: every watch, release mode, no key.
 - In VS Code: Command Palette → "Monkey C: Build for Device" → `fr170`.
 

@@ -8,6 +8,10 @@ module SyncUtil {
         Store.clearAll();
         Store.setWorkout(SlimWorkout.slim(Fixtures.workoutRaw([])));
     }
+
+    function notFound() {
+        return {"error" => {"code" => "not_found", "message" => "History record not found"}};
+    }
 }
 
 (:test)
@@ -293,5 +297,77 @@ function syncReportsSentSetsWithTimes(logger as Test.Logger) as Boolean {
     sync.drain();
     api.respond(200, Fixtures.response(Fixtures.workoutRaw(["squatw"])));
     Test.assert(listener.calls.indexOf("sent:squatw") >= 0);
+    return true;
+}
+
+(:test)
+function syncFinishCheckFindsHistoryRecord(logger as Test.Logger) as Boolean {
+    Store.clearAll();
+    var api = new FakeApi();
+    var listener = new FakeListener();
+    var sync = new Sync(api, listener);
+    sync.checkFinished(Fixtures.START);
+    Test.assertEqual(api.last()["method"], :get);
+    Test.assertEqual(api.last()["path"], "/history/1738274512000");
+    api.respond(200, {"data" => {"id" => Fixtures.START, "text" => "x"}});
+    Test.assertEqual(listener.calls.size(), 1);
+    Test.assertEqual(listener.calls[0], "finished");
+    return true;
+}
+
+(:test)
+function syncFinishCheckNeedsTwoNotFoundsForADiscard(logger as Test.Logger) as Boolean {
+    Store.clearAll();
+    var api = new FakeApi();
+    var listener = new FakeListener();
+    var sync = new Sync(api, listener);
+    var t0 = System.getTimer();
+    sync.checkFinished(Fixtures.START);
+    api.respond(404, SyncUtil.notFound());
+    Test.assertEqual(listener.calls.size(), 0);
+    sync.step(t0 + 1000);
+    Test.assertEqual(api.pending(), 0);
+    sync.step(t0 + 10000);
+    Test.assertEqual(api.pending(), 1);
+    api.respond(404, SyncUtil.notFound());
+    Test.assertEqual(listener.calls[0], "discarded");
+    return true;
+}
+
+(:test)
+function syncFinishCheckFindsRecordThatArrivesLate(logger as Test.Logger) as Boolean {
+    Store.clearAll();
+    var api = new FakeApi();
+    var listener = new FakeListener();
+    var sync = new Sync(api, listener);
+    var t0 = System.getTimer();
+    sync.checkFinished(Fixtures.START);
+    api.respond(404, SyncUtil.notFound());
+    sync.step(t0 + 10000);
+    api.respond(200, {"data" => {"id" => Fixtures.START, "text" => "x"}});
+    Test.assertEqual(listener.calls[0], "finished");
+    return true;
+}
+
+(:test)
+function syncFinishCheckCountsAsFinishedWhenItCannotTell(logger as Test.Logger) as Boolean {
+    Store.clearAll();
+    var api = new FakeApi();
+    var listener = new FakeListener();
+    var sync = new Sync(api, listener);
+    var now = System.getTimer();
+    sync.checkFinished(Fixtures.START);
+    // One not-found, then offline: not enough to throw an activity away.
+    api.respond(404, SyncUtil.notFound());
+    for (var i = 0; i < Config.RETRY_DELAYS.size(); i++) {
+        Test.assertEqual(listener.calls.size(), 0);
+        now += 100000;
+        sync.step(now);
+        api.respond(-104, null);
+    }
+    Test.assertEqual(listener.calls.size(), 1);
+    Test.assertEqual(listener.calls[0], "finished");
+    sync.step(now + 100000);
+    Test.assertEqual(api.pending(), 0);
     return true;
 }

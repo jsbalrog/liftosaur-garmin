@@ -84,7 +84,7 @@ The poll every 15 s picks up sets logged or edited on the phone. The watch adopt
 ### Finish
 
 - "Save & finish" on the watch: the watch adds a `finish` entry with `startTime`, `endTime` and the pause `intervals`, then saves the Garmin activity at once. The finish is sent after all queued sets. Offline, it stays queued with the real times. The Waiting screen shows "1 workout to sync" until it is sent.
-- Finish on the phone: the next poll returns `workout: null`. The watch saves the Garmin activity. Queued sets for that workout fail with `no_active_workout` and move to the "not synced" list.
+- Finish or discard on the phone: the next poll returns `workout: null` for both. The watch asks for `GET /history/<startTime>`: it saves the Garmin activity when the record exists, and discards it after two `404 not_found` replies. When it can't tell, or the user leaves during the check, it saves. Queued sets for that workout fail with `no_active_workout` and move to the "not synced" list.
 - "Discard Liftosaur workout" on the watch: two confirmations, then a `discard` entry that sends `DELETE /workout/current` with `startTime`.
 - "Discard Garmin activity" on the watch: two confirmations. It discards the Garmin activity only.
 

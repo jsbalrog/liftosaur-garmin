@@ -19,6 +19,11 @@ module Ticker {
         }
     }
 
+    // Stops the ticks of whatever screen is up, without waiting for its onHide.
+    function release() {
+        _screen = null;
+    }
+
     function later(callback) {
         _later.add(callback);
         run();

@@ -193,3 +193,12 @@ function lookTimeOfDayFollowsTheWatchSetting(logger as Test.Logger) as Boolean {
     Test.assertEqual(Look.timeOfDay(12, 0, false), "12:00");
     return true;
 }
+
+(:test)
+function lookEndedTextSaysWhatHappenedToTheActivity(logger as Test.Logger) as Boolean {
+    Test.assertEqual(Look.endedText("checking"), "Checking Liftosaur...");
+    Test.assertEqual(Look.endedText("saved"), "Garmin activity saved");
+    Test.assertEqual(Look.endedText("discarded"), "Activity discarded");
+    Test.assertEqual(Look.endedText("notRecorded"), "Nothing recorded");
+    return true;
+}

@@ -31,8 +31,8 @@ class Ui {
         WatchUi.switchToView(view, new ActiveSetDelegate(view), dir > 0 ? WatchUi.SLIDE_LEFT : WatchUi.SLIDE_RIGHT);
     }
 
-    function showEnded(saved) {
-        show(new EndedView(saved), new EndedDelegate());
+    function showEnded(outcome) {
+        show(new EndedView(outcome), new EndedDelegate(outcome));
     }
 
     function showBlocked(reason, message) {

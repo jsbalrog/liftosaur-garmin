@@ -62,3 +62,19 @@ function errorPolicyWorkoutChecksTheBodyShape(logger as Test.Logger) as Boolean 
     Test.assert(ErrorPolicy.workout({"data" => {"workout" => {"entries" => "x"}}}) == :bad);
     return true;
 }
+
+(:test)
+function errorPolicyTellsFinishedFromDiscarded(logger as Test.Logger) as Boolean {
+    Test.assertEqual(ErrorPolicy.finished(200, {"data" => {"id" => Fixtures.START, "text" => "x"}}), true);
+    // A record too big to read is still a record.
+    Test.assertEqual(ErrorPolicy.finished(Communications.NETWORK_RESPONSE_TOO_LARGE, null), true);
+    Test.assertEqual(ErrorPolicy.finished(404, {"error" => {"code" => "not_found", "message" => "x"}}), false);
+    // Not Liftosaur's answer (a proxy, a captive portal), or no answer about this workout.
+    Test.assert(ErrorPolicy.finished(200, null) == null);
+    Test.assert(ErrorPolicy.finished(200, "<html>") == null);
+    Test.assert(ErrorPolicy.finished(404, null) == null);
+    Test.assert(ErrorPolicy.finished(-104, null) == null);
+    Test.assert(ErrorPolicy.finished(401, null) == null);
+    Test.assert(ErrorPolicy.finished(500, null) == null);
+    return true;
+}

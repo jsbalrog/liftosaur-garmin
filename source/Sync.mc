@@ -17,6 +17,11 @@ class Sync {
     var _retryAt = null;
     var _polling = false;
     var _polledAt = 0;
+    // The check whether a workout that is gone was finished: its start time, when to ask (again), and the replies so far.
+    var _checkSt = null;
+    var _checkAt = null;
+    var _checkTries = 0;
+    var _notFound = 0;
 
     function initialize(api, listener) {
         _api = api;
@@ -113,7 +118,11 @@ class Sync {
             _polledAt = now;
             poll();
         }
-        if (!_polling && _retryAt == null && _timer != null) {
+        if (_checkAt != null && now >= _checkAt) {
+            _checkAt = null;
+            askFinished();
+        }
+        if (!_polling && _retryAt == null && _checkAt == null && _timer != null) {
             _timer.stop();
             _timer = null;
         }
@@ -188,6 +197,37 @@ class Sync {
         Store.setQueue(kept);
         Store.addNotSynced(lost);
         drain();
+    }
+
+    // The API reports a finished and a discarded workout alike, as no current workout; only a finished
+    // one is in the history. Tells the listener which it was.
+    function checkFinished(st) {
+        _checkSt = st;
+        _checkTries = 0;
+        _notFound = 0;
+        askFinished();
+    }
+
+    function askFinished() {
+        _api.request(Requests.history(_checkSt), method(:onHistory));
+    }
+
+    // A discard throws the Garmin activity away for good, so it takes two not-founds; when the API
+    // can't be reached, the workout counts as finished.
+    function onHistory(status, data) {
+        var finished = ErrorPolicy.finished(status, data);
+        if (finished == false) {
+            _notFound++;
+        }
+        if (finished == true || _notFound == 2) {
+            _listener.onFinishChecked(finished);
+        } else if (_checkTries == Config.RETRY_DELAYS.size()) {
+            _listener.onFinishChecked(true);
+        } else {
+            _checkAt = System.getTimer() + Config.RETRY_DELAYS[_checkTries] * 1000;
+            _checkTries++;
+            runClock();
+        }
     }
 
     function adopt(data) {

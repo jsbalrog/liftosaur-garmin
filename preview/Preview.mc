@@ -109,6 +109,8 @@ module Preview {
             c.onHalt("noKey", null);
         } else if (mode.equals("waiting")) {
             c._ui.showWaiting(null);
+        } else if (mode.equals("checking") || mode.equals("saved") || mode.equals("discarded")) {
+            c._ui.showEnded(mode);
         } else if (mode.equals("bg")) {
             // Sets left unsent, then the app closes: the background service should send them.
             var st = Controller.nowMs() - 3600000l;

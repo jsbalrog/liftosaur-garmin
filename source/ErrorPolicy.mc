@@ -27,6 +27,19 @@ module ErrorPolicy {
         return w instanceof Dictionary && w["entries"] instanceof Array ? w : :bad;
     }
 
+    // What GET /history/<startTime> says about a workout that is gone: true when it was finished, false when
+    // it was discarded, null when the reply doesn't tell. A finished workout's history id is its start time.
+    function finished(status, data) {
+        var action = decide(status, data);
+        if (action.equals("tooLarge")) {
+            return true;
+        }
+        if (action.equals("ok")) {
+            return data instanceof Dictionary && data["data"] instanceof Dictionary && data["data"]["id"] != null ? true : null;
+        }
+        return status == 404 && "not_found".equals(errorField(data, "code")) ? false : null;
+    }
+
     function decide(status, data) {
         if (status == 200) {
             return "ok";
