@@ -40,7 +40,7 @@ The repo is `liftosaur-garmin`. It holds one Monkey C app.
 - `WorkoutStore.mc` holds the slim workout copy and the write queue. It saves both with `Application.Storage`.
 - `Sync.mc` drains the queue in order and replaces the slim copy with each response. While a workout is active and the screen is on, it polls `GET /workout/current` every 15 s.
 - `Recording.mc` owns the `ActivityRecording` session and the `FitContributor` fields.
-- `Haptics.mc` gives one buzz when rest reaches zero. Logging a set does not buzz.
+- `Haptics.mc` gives a short buzz on each of the last 3 seconds of a rest and a long one when it reaches zero. Logging a set does not buzz.
 - Views: `StartView`, `WaitingView`, `ActiveSetView`, `PromptView`, `RestView`, `TimedSetView`, `ProgressListView`, the workout menu, and a banner drawn by every view.
 
 ### Slim workout copy
@@ -160,7 +160,7 @@ The watch shows one field at a time: reps, left reps, weight, RPE, then each pro
 There is no separate rest screen. After a logged set the watch shows the next set at once, with the rest timer as a small line above the exercise name, as in the Liftosaur Apple Watch app.
 
 - The line shows "Rest 1:23" in amber while time remains. It is computed from the logged time plus `timer`, so it stays correct after an app restart.
-- At zero the watch buzzes once. The line then counts up in green as overtime, for example "Rest +0:12".
+- The watch buzzes briefly at 3, 2 and 1 seconds (unless "Rest countdown" is off), and longer at zero. The line then counts up in green as overtime, for example "Rest +0:12".
 - The rest ends when the next set is logged, which starts a new rest.
 - While the rest line shows, the grey status banner moves to the bottom of the screen.
 
